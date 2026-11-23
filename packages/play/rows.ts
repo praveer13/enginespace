@@ -126,5 +126,19 @@ const SHAPE_SHIFTER_ROW: GameRow = {
   prove: 'fewest',
 }
 
+const GAP_HUNT_ROW: GameRow = {
+  id: 'gap-hunt',
+  modules: ['tr3'],
+  title: 'Trace attribution',
+  kcs: ['tr3.trace-anatomy', 'tr3.graph-traces', 'tr3.partition', 'tr3.gap-cause'],
+  levels: [
+    { id: 'read', title: 'A launch and its kernel', graded: false },
+    { id: 'graphs', title: 'Graph replays', graded: false },
+    { id: 'gap', title: 'The largest gap', graded: true },
+    { id: 'attribute', title: 'Every nanosecond', graded: true },
+  ],
+  prove: 'attribute',
+}
+
 /** The row of every game, in the order of `GAMES`. */
-export const ROWS: GameRows = /* @__PURE__ */ createRows([LOOP_ROW, VERIFIER_ROW, ENGINE_FLOOR_ROW, BROKEN_BENCH_ROW, POOL_ROW, SHAPE_SHIFTER_ROW])
+export const ROWS: GameRows = /* @__PURE__ */ createRows([LOOP_ROW, VERIFIER_ROW, ENGINE_FLOOR_ROW, BROKEN_BENCH_ROW, POOL_ROW, SHAPE_SHIFTER_ROW, GAP_HUNT_ROW])
