@@ -21,6 +21,10 @@ import { FLAW_FACTS } from '../../packages/play/broken-bench/flaws'
 import { buildLevel as benchLevel } from '../../packages/play/broken-bench/levels'
 import type { CaseSlot, Flaw } from '../../packages/play/broken-bench/types'
 import { floorGhost } from '../../packages/play/engine-floor/session'
+import { caseOf as huntCaseOf, readTarget } from '../../packages/play/gap-hunt/engine'
+import { huntLevel } from '../../packages/play/gap-hunt/session'
+import type { HuntLevelId } from '../../packages/play/gap-hunt/types'
+import { HUNT_CATEGORY_ORDER } from '../../packages/play/gap-hunt/types'
 import { buildLevel as floorLevel } from '../../packages/play/engine-floor/levels'
 import { buildFullLevel, MODES } from '../../packages/play/loop/full/levels'
 import type { FullLevelId } from '../../packages/play/loop/full/types'
@@ -28,6 +32,8 @@ import { buildLevel as poolLevel } from '../../packages/play/pool/levels'
 import { buildLevel as shiftLevel } from '../../packages/play/shape-shifter/levels'
 import type { ShiftLevelId } from '../../packages/play/shape-shifter/types'
 import type { ShiftOp } from '../../packages/sim/tensor'
+import type { Category } from '../../packages/sim/trace'
+import { stretchesOf } from '../../src/trace/list'
 import type { PoolAction, PoolLevelId } from '../../packages/play/pool/types'
 import { buildLevel as verifierLevel } from '../../packages/play/verifier/levels'
 import { excessPlates, keptPlates, sweepOfLevel, tokensOf } from '../../packages/play/verifier/state'
@@ -910,6 +916,156 @@ const SHIFT: Record<(typeof WALKED)['shape-shifter'][number], Walker> = {
 }
 
 /* ------------------------------------------------------------------------------------------------------------------ */
+/* Trace attribution (`gap-hunt`)                                                                                     */
+/* ------------------------------------------------------------------------------------------------------------------ */
+
+const huntGame = (page: Page) => page.locator('section[data-game="gap-hunt"]')
+
+/** What a step of a case asks, as the reference answers it: the list's stretches, each with the reference's category, and the cause. */
+export interface HuntPlan {
+  readonly guess: number
+  readonly kernels: number
+  /** The stretches of the step, in the list's order, each with the category the reference gives it. */
+  readonly rows: readonly { readonly fromNs: number; readonly toNs: number; readonly category: Category }[]
+  /** The rows a learner marks on this level: on `gap` the rows of the largest gap, on `attribute` every row not already marked. */
+  readonly marked: readonly number[]
+  readonly cause: number | null
+  readonly read: { readonly launch: number; readonly kernel: number } | null
+}
+
+/** The reference's answer to case `at` of a level on a seed, as the list asks it (src/trace/list.ts cuts the stretches the list draws). */
+export function huntPlan(level: HuntLevelId, seed: number, at: number): HuntPlan {
+  const built = huntLevel(level, seed)
+  const c = huntCaseOf(built, at)
+  const reference = c.split.marks
+  const categoryAt = (ns: number): Category => (reference.find((mark) => mark.fromNs <= ns && ns < mark.toNs) ?? reference[0]).category
+  const rows = stretchesOf(c.hunt.trace, { fromNs: c.fromNs, toNs: c.toNs }).map((row) => ({ fromNs: row.fromNs, toNs: row.toNs, category: categoryAt(row.fromNs) }))
+  const gap = c.split.largestGap
+  const marked = rows.flatMap((row, i) => {
+    if (level === 'gap') return gap !== null && row.fromNs >= gap.fromNs && row.toNs <= gap.toNs ? [i] : []
+    if (level === 'attribute') return !built.graded && row.category === 'kernel' ? [] : [i]
+    return []
+  })
+  return { guess: c.largest, kernels: c.kernels, rows, marked, cause: gap === null || gap.cause < 0 ? null : gap.cause, read: level === 'read' ? readTarget(c) : null }
+}
+
+/** Presses Tab until the focused element matches `selector`, or fails with the path it took. */
+async function tabToMatch(page: Page, walk: Walk, selector: string, limit = 80): Promise<void> {
+  await page.locator(selector).first().waitFor({ state: 'attached' })
+  for (let presses = 0; presses < limit; presses++) {
+    if (await page.evaluate((sel) => document.activeElement?.matches(sel) ?? false, selector)) return
+    await walk.press('Tab')
+  }
+  throw new Error(`Tab never reached ${selector} in ${limit} presses; it went through ${walk.trail.slice(-limit).map((stop) => stop.name).join(' > ')}`)
+}
+
+/** Moves along a radio group with the down arrow until the focused radio is the one `selector` matches. */
+async function arrowToRadio(page: Page, walk: Walk, selector: string, limit = 60): Promise<void> {
+  for (let presses = 0; presses < limit; presses++) {
+    if (await page.evaluate((sel) => document.activeElement?.matches(sel) ?? false, selector)) return
+    await walk.press('ArrowDown')
+  }
+  throw new Error(`the arrows never reached ${selector}`)
+}
+
+/** Through the first run's parts, with Next, as a keyboard does. */
+async function huntFirstRun(page: Page, walk: Walk): Promise<void> {
+  const step = () => huntGame(page).locator('.es-intro').first().getAttribute('data-intro', { timeout: 2_000 }).catch(() => null)
+  await huntGame(page).locator(':is(.es-intro, [data-hunt-controls])').first().waitFor()
+  for (let at = await step(), guard = 0; (at === 'parts' || at === 'look') && guard < 12; at = await step(), guard++) {
+    const focused = await page.evaluate(() => document.activeElement?.hasAttribute('data-intro-next') ?? false)
+    if (!focused) await tabTo(walk, /^(Next|Next part)$/, 60)
+    await page.keyboard.press('Enter')
+  }
+  // On `read` the first run's last step makes the reference's first move with its own button.
+  if ((await step()) === 'move') {
+    await tabTo(walk, /^Name .+ as the launch call$/, 20)
+    await page.keyboard.press('Enter')
+  }
+}
+
+/** The guess of a case, by keys: Space picks the first plate, the arrows move to the answer, and Commit takes it. */
+async function huntGuess(page: Page, walk: Walk, plan: HuntPlan, level: HuntLevelId): Promise<void> {
+  if (level === 'graphs') {
+    await tabToMatch(page, walk, '[data-hunt-count] input')
+    await page.keyboard.type(String(plan.kernels))
+    await page.keyboard.press('Enter')
+    return
+  }
+  await tabToMatch(page, walk, '[data-hunt-predict] input[type="radio"]')
+  await page.keyboard.press('Space')
+  for (let i = 0; i < plan.guess; i++) await walk.press('ArrowDown')
+  await expect(huntGame(page).locator(`[data-hunt-predict] input[value="${HUNT_CATEGORY_ORDER[plan.guess]}"]`)).toBeChecked()
+  await tabTo(walk, /^Commit$/, 6)
+  await page.keyboard.press('Enter')
+  await expect(huntGame(page).locator('[data-hunt-predict]')).toHaveCount(0)
+}
+
+/** The marks of a case in the list, by keys: Tab to each row the level marks and its digit, then the cause by the arrows, then Submit. */
+async function huntList(page: Page, walk: Walk, plan: HuntPlan): Promise<void> {
+  const game = huntGame(page)
+  if ((await game.locator('[data-trace-mode="list"]').getAttribute('aria-pressed')) !== 'true') {
+    await tabToMatch(page, walk, '[data-trace-mode="list"]')
+    await page.keyboard.press('Enter')
+  }
+  await game.locator('[data-trace-list]').waitFor()
+  for (const row of plan.marked) {
+    await tabToMatch(page, walk, `[data-trace-list] input[data-row="${row}"]`)
+    await walk.press(`Digit${HUNT_CATEGORY_ORDER.indexOf(plan.rows[row].category) + 1}`)
+    await expect(game.locator(`[data-trace-list] [data-stretch="${row}"]`)).toHaveAttribute('data-category', plan.rows[row].category)
+  }
+  if (plan.cause !== null) {
+    await tabToMatch(page, walk, '[data-list-cause] input:checked')
+    await arrowToRadio(page, walk, `[data-cause-span="${plan.cause}"] input`)
+  }
+  await tabToMatch(page, walk, '[data-hunt-submit]:not(:disabled)')
+  await page.keyboard.press('Enter')
+}
+
+/** `read` by keys: the launch call and the kernel, each in its radio group in the dock, then Submit. */
+async function huntRead(page: Page, walk: Walk, plan: HuntPlan): Promise<void> {
+  const target = plan.read
+  if (target === null) throw new Error('this case has no launch call and kernel to read')
+  if (!(await page.evaluate((span) => document.querySelector(`[data-hunt-calls] [data-span="${span}"] input`)?.matches(':checked') ?? false, target.launch))) {
+    await tabToMatch(page, walk, '[data-hunt-calls] input')
+    await arrowToRadio(page, walk, `[data-hunt-calls] [data-span="${target.launch}"] input`)
+  }
+  await tabToMatch(page, walk, '[data-hunt-kernels] input')
+  await page.keyboard.press('Space')
+  await arrowToRadio(page, walk, `[data-hunt-kernels] [data-span="${target.kernel}"] input`)
+  await tabToMatch(page, walk, '[data-hunt-submit]:not(:disabled)')
+  await page.keyboard.press('Enter')
+}
+
+/**
+ * Plays a level of Trace attribution on a seed with the keys alone, as the reference answers it: the first run, then each case's guess and
+ * marks. `gap` and `attribute` are marked in the list, which a desk reaches by its switch and a phone opens on; `read` by the dock's two
+ * radio groups; `graphs` by the count.
+ */
+export const huntWalkWith = (level: HuntLevelId, seed = practiceSeed('gap-hunt', level)): Walker => async (page, walk) => {
+  const built = huntLevel(level, seed)
+  await huntFirstRun(page, walk)
+  for (let at = 0; at < built.cases.length; at++) {
+    const plan = huntPlan(level, seed, at)
+    if (level !== 'read') await huntGuess(page, walk, plan, level)
+    if (level === 'read') await huntRead(page, walk, plan)
+    else if (level !== 'graphs') await huntList(page, walk, plan)
+  }
+  await expect(outcome(page)).toHaveText('The run is over. The result is in the dock.')
+  const verdict = page.locator('[data-result] [data-result-heading]')
+  await expect(verdict).toHaveText(built.graded ? 'Passed' : 'Finished (practice)')
+  await expect.poll(() => page.evaluate(() => document.activeElement?.hasAttribute('data-result-heading') ?? false)).toBe(true)
+  await walk.see()
+}
+
+const HUNT: Record<(typeof WALKED)['gap-hunt'][number], Walker> = {
+  read: huntWalkWith('read'),
+  graphs: huntWalkWith('graphs'),
+  gap: huntWalkWith('gap'),
+  attribute: huntWalkWith('attribute'),
+}
+
+/* ------------------------------------------------------------------------------------------------------------------ */
 /* The table                                                                                                          */
 /* ------------------------------------------------------------------------------------------------------------------ */
 
@@ -921,4 +1077,5 @@ export const WALKS: { readonly [game: string]: { readonly [level: string]: Walke
   pool: POOL,
   'broken-bench': BENCH,
   'shape-shifter': SHIFT,
+  'gap-hunt': HUNT,
 }

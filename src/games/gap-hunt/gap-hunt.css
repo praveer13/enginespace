@@ -1,0 +1,499 @@
+/*
+ * Trace attribution in the instrument frame (GAMES.md §6, REDESIGN §2.6), in Data Book: the step's drawing (the viewer's lanes or the list,
+ * src/trace, with their own sheets), the dock's guess, picks, marks and Submit, the readout strip and the result's two bars a step. Token
+ * roles only. A category is its code colour with its glyph, never the colour alone.
+ *
+ * Nothing over the hand moves: the lines under Submit keep their room whatever they say, a pick changes a plate's ink and never its box,
+ * and a learner's own marks are listed under Submit, where a new one pushes nothing up. Nothing here animates or transitions, so reduced
+ * motion has nothing to cut.
+ */
+
+/* ------------------------------------------------------------------------------------------------ the drawing */
+
+.es-hunt-diagram {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-3);
+  min-width: 0;
+  padding: var(--es-space-3);
+  background-color: var(--es-paper);
+  color: var(--es-paper-ink);
+}
+
+.es-hunt-replay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--es-space-2);
+}
+
+.es-hunt-replay__label {
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+}
+
+.es-hunt-replay .es-button {
+  min-height: 2.75rem;
+}
+
+.es-hunt-wait {
+  min-height: 12rem;
+  margin: 0;
+  padding: var(--es-space-4);
+  color: var(--es-text-2);
+}
+
+.es-hunt-legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-1);
+}
+
+.es-hunt-legend__note {
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-caption);
+}
+
+.es-hunt__mode {
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+}
+
+/* ------------------------------------------------------------------------------------------------ the dock */
+
+.es-hunt-dock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-3);
+  min-width: 0;
+}
+
+.es-hunt-dock__case {
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+  font-weight: 700;
+}
+
+.es-hunt-dock__title {
+  margin: 0;
+  font-size: var(--es-size-base);
+  font-weight: 700;
+  line-height: 1.3;
+  outline: none;
+}
+
+.es-hunt-dock__title:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 4px;
+}
+
+.es-hunt-dock__sub {
+  padding: 0;
+  font-size: var(--es-size-note);
+  font-weight: 700;
+}
+
+.es-hunt-dock__lead {
+  margin: 0;
+  line-height: 1.45;
+}
+
+.es-hunt-dock__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--es-space-2) var(--es-space-3);
+}
+
+.es-hunt-dock__act .es-button {
+  min-height: 2.75rem;
+}
+
+/* The line under a control keeps two lines of room, so what it says can change and nothing under it moves. */
+.es-hunt-dock__why {
+  flex: 1 1 12rem;
+  min-height: calc(2 * 1.4em);
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+  line-height: 1.4;
+}
+
+.es-hunt-dock__notice {
+  flex: 1 1 100%;
+  min-height: 1.4em;
+  margin: 0;
+  color: var(--es-paper-ink-2);
+  font-size: var(--es-size-note);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.es-hunt-dock__notice:empty {
+  min-height: 0;
+}
+
+.es-hunt-dock__how {
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+  line-height: 1.5;
+}
+
+.es-hunt-dock__how kbd {
+  font-family: var(--es-font-mono);
+  font-size: 0.95em;
+}
+
+.es-hunt-dock__unit {
+  color: var(--es-text-2);
+}
+
+.es-hunt-guess,
+.es-hunt-picks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.es-hunt-plates {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--es-space-2);
+}
+
+/* A plate is the radio's whole hit area: the input lies over it, unseen, so a tap anywhere on the plate picks it and focus sits on it. */
+.es-hunt-plate,
+.es-hunt-pick {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--es-space-2);
+  min-height: 2.75rem;
+  padding: var(--es-space-2) var(--es-space-3);
+  border: 1px solid var(--es-edge);
+  border-radius: var(--es-radius-control);
+  background-color: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.es-hunt-pick {
+  align-items: flex-start;
+}
+
+.es-hunt-plate input,
+.es-hunt-pick input {
+  position: absolute;
+  inset: -1px;
+  width: calc(100% + 2px);
+  height: calc(100% + 2px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+  scroll-margin-block: 4.5rem;
+}
+
+/* The same 1 px edge, darkened and doubled inside: a pick changes no box. */
+.es-hunt-plate:has(input:checked),
+.es-hunt-pick:has(input:checked) {
+  border-color: var(--es-text-1);
+  background-color: var(--es-surface-2);
+  box-shadow: inset 0 0 0 1px var(--es-text-1);
+}
+
+.es-hunt-plate:has(input:focus-visible),
+.es-hunt-pick:has(input:focus-visible) {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
+}
+
+.es-hunt-picks__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-2);
+}
+
+.es-hunt-pick__words {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.es-hunt-pick__name {
+  font-weight: 700;
+}
+
+.es-hunt-pick__facts {
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+}
+
+.es-hunt-ring {
+  display: block;
+}
+
+.es-hunt-ring .es-marker__ring {
+  display: block;
+}
+
+.es-hunt-count {
+  width: 5rem;
+  min-height: 2.75rem;
+  padding: var(--es-space-2) var(--es-space-3);
+  border: 1px solid var(--es-edge);
+  border-radius: var(--es-radius-control);
+  background-color: var(--es-surface-1, transparent);
+  color: inherit;
+  font-family: var(--es-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.es-hunt-count:focus-visible {
+  outline: 3px solid var(--es-focus);
+  outline-offset: 2px;
+}
+
+.es-hunt-read,
+.es-hunt-marks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-3);
+  min-width: 0;
+}
+
+.es-hunt-status {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--es-space-1) var(--es-space-3);
+  margin: 0;
+}
+
+.es-hunt-status > div {
+  display: contents;
+}
+
+.es-hunt-status dt {
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+  line-height: 1.6;
+}
+
+.es-hunt-status dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.es-hunt-status__of,
+.es-hunt-status__none {
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+}
+
+.es-hunt-own {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.es-hunt-own__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--es-space-2);
+  padding-block: var(--es-space-1);
+  border-top: 1px solid var(--es-paper-rule);
+}
+
+.es-hunt-own__words {
+  min-width: 0;
+  font-size: var(--es-size-note);
+  overflow-wrap: anywhere;
+}
+
+.es-hunt-own__item .es-button {
+  min-height: 2.75rem;
+}
+
+/* ------------------------------------------------------------------------------------------------ the readout */
+
+.es-hunt-strip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-1);
+}
+
+.es-hunt-strip__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--es-space-2);
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-caption);
+  font-weight: 700;
+}
+
+/* Each number keeps its whole width; the delta stands over it in a band the list keeps free, so the strip does not move when it comes. */
+.es-hunt-strip__list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1.125rem var(--es-space-4);
+  margin: 0;
+  padding-top: 1.125rem;
+}
+
+.es-hunt-strip__item {
+  display: flex;
+  flex: none;
+  flex-direction: column-reverse;
+}
+
+.es-hunt-strip__label {
+  color: var(--es-text-2);
+  font-size: var(--es-size-micro);
+  line-height: 1.2;
+}
+
+.es-hunt-strip__value {
+  position: relative;
+  margin: 0;
+  font-size: var(--es-size-control);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.es-hunt-strip__delta {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  font-size: var(--es-size-caption);
+}
+
+@media (max-width: 63.999rem) {
+  .es-hunt-strip__value {
+    font-size: var(--es-size-base);
+  }
+
+  .es-hunt-strip__list {
+    column-gap: var(--es-space-2);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ the result */
+
+.es-hunt-debrief__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-3);
+  max-width: 75ch;
+  font-size: var(--es-size-note);
+  line-height: 1.45;
+}
+
+.es-hunt-debrief__body p {
+  margin: 0;
+}
+
+.es-hunt-overlay {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-2);
+}
+
+.es-hunt-overlay__title {
+  margin: 0;
+  font-size: var(--es-size-note);
+  font-weight: 700;
+}
+
+.es-hunt-bar {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: var(--es-space-2);
+}
+
+.es-hunt-bar__label {
+  color: var(--es-text-2);
+}
+
+.es-hunt-bar__track {
+  display: flex;
+  height: 1.75rem;
+  overflow: hidden;
+  border: 1px solid var(--es-paper-ink);
+  background-color: var(--es-paper);
+}
+
+.es-hunt-bar__piece {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-width: 1px;
+  border-inline-end: 1px solid var(--es-paper);
+}
+
+.es-hunt-bar__piece:last-child {
+  border-inline-end: 0;
+}
+
+/* No mark: the paper, with a fine rule along the middle; two categories at once: the paper striped with ink. */
+.es-hunt-bar__piece[data-got='none'] {
+  background: linear-gradient(var(--es-paper-rule), var(--es-paper-rule)) center / 100% 1px no-repeat var(--es-paper);
+}
+
+.es-hunt-bar__piece[data-got='many'] {
+  background: repeating-linear-gradient(135deg, var(--es-paper-ink) 0 2px, var(--es-paper) 2px 6px);
+}
+
+.es-hunt-debrief__note {
+  color: var(--es-text-2);
+}
+
+@media (max-width: 30rem) {
+  .es-hunt-bar {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--es-space-1);
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------ the viewer inside the frame */
+
+/* Inside the frame the viewer's own head is a small one: the frame's title strip and goal line stand over it, and the lanes come up into
+   the first screen. Its words and its order are the viewer's own. */
+.es-hunt-diagram .es-trace {
+  gap: var(--es-space-2);
+}
+
+.es-hunt-diagram .es-trace__bar {
+  gap: var(--es-space-1) var(--es-space-3);
+}
+
+.es-hunt-diagram :is(.es-trace__head, .es-tlist__head) .es-type-heading {
+  font-size: var(--es-size-base);
+  line-height: 1.3;
+}
+
+.es-hunt-diagram :is(.es-trace__head, .es-tlist__head) .es-type-body {
+  font-size: var(--es-size-note);
+}
+
+.es-hunt-diagram .es-trace__head {
+  gap: var(--es-space-1) var(--es-space-4);
+}

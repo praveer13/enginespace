@@ -50,6 +50,11 @@ export interface TraceViewProps {
   defaultNotes?: Annotations
   /** Called when the marks or the cause change. */
   onNotesChange?: (notes: Annotations) => void
+  /**
+   * The marks and the cause, where the host owns them (a game's session, GAMES.md §6): each new value replaces the viewer's, so the tape
+   * draws what the host holds. A change the learner makes still leaves through `onNotesChange`, and the host answers with the marks it kept.
+   */
+  notes?: Annotations
   /** A tape to read: no marking, no tag plates, no label. */
   readOnly?: boolean
   /**
@@ -80,13 +85,13 @@ export function TraceView(props: TraceViewProps) {
   return <Viewer key={props.traceId} {...props} />
 }
 
-function Viewer({ trace, traceId, title, headingLevel = 2, initialWindow, defaultNotes, onNotesChange, readOnly = false, about, marks = true, shortcuts = true }: TraceViewProps) {
+function Viewer({ trace, traceId, title, headingLevel = 2, initialWindow, defaultNotes, onNotesChange, notes: held, readOnly = false, about, marks = true, shortcuts = true }: TraceViewProps) {
   const index = useMemo(() => buildIndex(trace), [trace])
   const provenance = useMemo(() => provenanceOf(trace.meta), [trace])
   const [state, dispatch] = useReducer(
     (current: TapeState, command: Command) => reduce(current, command, index, { readOnly }),
     undefined,
-    () => initialState(index, { window: initialWindow, notes: defaultNotes, readOnly }),
+    () => initialState(index, { window: initialWindow, notes: held ?? defaultNotes, readOnly }),
   )
   const headingId = useId()
   const labelId = useId()
@@ -97,11 +102,16 @@ function Viewer({ trace, traceId, title, headingLevel = 2, initialWindow, defaul
 
   // The marks leave through the host's callback, and not on the first render.
   const reported = useRef(state.notes)
+  // The host's marks, where it owns them, replace the viewer's whenever it sends new ones; they are not sent back to it.
+  useEffect(() => {
+    if (held !== undefined) dispatch({ t: 'sync', notes: held })
+  }, [held])
   useEffect(() => {
     if (reported.current === state.notes) return
     reported.current = state.notes
+    if (held !== undefined && state.notes === held) return
     onNotesChange?.(state.notes)
-  }, [state.notes, onNotesChange])
+  }, [state.notes, onNotesChange, held])
 
   // The learner's "Game keys" setting (WCAG 2.1.4). It is read from the store that the entry holds, as `useSettings` does, so that
   // this page does not share a module with the game kit that the front page's first paint would then have to load apart (A§11.1).
