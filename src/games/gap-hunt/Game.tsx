@@ -291,7 +291,7 @@ function HuntLevel({ levelId, levelTitle, seed, mode, embedded, rev, onFinish, l
         readout={(run) => <Readout key={run.view.at} view={run.view} />}
         result={(run, outcome) => (
           <Suspense fallback={<p role="status">Reading the run…</p>}>
-            <Debrief run={run} outcome={outcome} next={next} onNext={onNext} embedded={embedded} />
+            <Debrief run={run} outcome={outcome} next={next} onNext={onNext} embedded={embedded} gapWord={GAP_WORD} />
           </Suspense>
         )}
         mirror={(run) => <Mirror run={run} />}

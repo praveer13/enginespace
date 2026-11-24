@@ -8,7 +8,6 @@ import { PASS_PERCENT } from '@es/play/gap-hunt/score'
 import { huntLevel, huntSession } from '@es/play/gap-hunt/session'
 import { HUNT_CATEGORY_ORDER } from '@es/play/gap-hunt/types'
 import type { HuntAction, HuntState } from '@es/play/gap-hunt/types'
-import { GAP_WORD } from '@/copy/terms'
 import { Button } from '@/design/components/Button'
 import { PrimaryButton } from '@/design/components/PrimaryButton'
 import { TextLink } from '@/design/components/TextLink'
@@ -17,11 +16,11 @@ import { Debrief as Result } from '@/games/kit/Debrief'
 import { LessonRunContext } from '@/games/kit/lessonRun'
 import { MirrorTable, type MirrorColumn, type MirrorRow } from '@/games/kit/MirrorTable'
 import { verdictOf } from '@/games/kit/verdict'
+import { formatReadout } from '@/design/format'
+import { CATEGORY_WORDS } from '@/trace/marks'
 import { SlotGlyph } from '@/trace/SlotGlyph'
 import { slotOfCategory } from '@/trace/words'
 import type { HuntOutcome, HuntRun } from './types'
-import { Ns, Words } from './Text'
-import { categoryTerm } from './words'
 
 /*
  * Trace attribution's result (GAMES.md §6, "Core loop", step 5): the kit's debrief, filled. The verdict from the grade, the one sentence
@@ -36,7 +35,26 @@ export interface DebriefProps {
   next: { id: string; title: string } | null
   onNext: () => void
   embedded?: boolean
+  /** The form's word (`GAP_WORD` of src/copy/terms.ts), which the game's page passes: the terms table is in the page's own chunk. */
+  gapWord: string
 }
+
+/*
+ * The result is a chunk of its own, loaded when a run ends, and it imports nothing that only the game's own chunk holds (the build would
+ * fold the game's page into a chunk the result shares): so it says its numbers, its code spans and the categories' names itself, as Text.tsx
+ * and words.ts do.
+ */
+const Ns = ({ value }: { value: number }) => <span className="font-numeric">{formatReadout(value)}</span>
+
+function Words({ line }: { line: string }) {
+  return (
+    <>
+      {line.split('`').map((text, i) => (i % 2 === 1 ? <code key={i}>{text}</code> : <span key={i}>{text}</span>))}
+    </>
+  )
+}
+
+const termOf = (category: Category, gapWord: string): string => (category === 'cpu-gap' ? gapWord : CATEGORY_WORDS[category].term)
 
 /** The state the record ends on, replayed through the session: every step's marks and cause, as they were submitted. */
 function finalState(outcome: HuntOutcome): HuntState {
@@ -116,11 +134,12 @@ function Best({ level }: { level: string }) {
   )
 }
 
-export function Debrief({ run, outcome, next, onNext, embedded = false }: DebriefProps) {
+export function Debrief({ run, outcome, next, onNext, embedded = false, gapWord }: DebriefProps) {
+  const categoryTerm = (category: Category): string => termOf(category, gapWord)
   const againId = useId()
   const { debrief, grade } = outcome
   const level = huntLevel(outcome.record.level, outcome.record.seed)
-  const words = copyOf(level, GAP_WORD)
+  const words = copyOf(level, gapWord)
   // A practice run on new numbers plays three new steps, and is still practice: only a graded run has a verdict on its pass rule.
   const verdict = verdictOf(grade, level.graded && run.mode === 'graded')
   const state = finalState(outcome)

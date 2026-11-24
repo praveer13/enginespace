@@ -6,7 +6,8 @@ import type { TraceMode } from '@/trace/ListMode'
 import type { Annotations } from '@/trace/marks'
 import { TraceView } from '@/trace/TraceView'
 import { asOneLaunch } from './graph-view'
-import { caseInPlay } from './types'
+import { caseOf } from '@es/play/gap-hunt/engine'
+import { huntLevel } from '@es/play/gap-hunt/session'
 import type { Drawing, HuntRun } from './types'
 
 /*
@@ -38,8 +39,11 @@ export interface View2DProps {
 const MARGIN = 0.04
 
 export default function View2D({ run, notes, drawing, onDrawing, onLanes, onList }: View2DProps) {
-  const c = caseInPlay(run)
+  // The case in play, read here and not from types.ts: this chunk imports nothing that only the game's own chunk holds, or the build would
+  // fold the game's page into a chunk this one shares (verify:bundle looks for the game's own chunk).
   const { view } = run
+  const found = caseOf(huntLevel(run.level, run.seed), view.at)
+  const c = { trace: found.hunt.trace, step: found.hunt.step, fromNs: found.fromNs, toNs: found.toNs }
   const graphs = view.level === 'graphs'
   const [replay, setReplay] = useState<'launch' | 'node'>('launch')
   const trace = useMemo(() => (graphs && replay === 'launch' ? asOneLaunch(c.trace) : c.trace), [graphs, replay, c.trace])
