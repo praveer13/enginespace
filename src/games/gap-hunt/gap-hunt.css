@@ -49,6 +49,31 @@
   gap: var(--es-space-1);
 }
 
+/* On a phone the legend is the four names and glyphs on two lines; what each means is the list's and the plates' own words. */
+@media (max-width: 47.999rem) {
+  .es-hunt-legend__means {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .es-hunt-legend .es-legend {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 var(--es-space-3);
+  }
+}
+
+/* A short screen keeps the legend to its names: the line on where the traces come from is in How to play and on the trace's own head. */
+@media (max-height: 699.98px) {
+  .es-hunt-legend__note {
+    display: none;
+  }
+}
+
 .es-hunt-legend__note {
   margin: 0;
   color: var(--es-text-2);
@@ -510,6 +535,19 @@
     min-width: 2.75rem;
     min-height: 2.75rem;
   }
+
+  .es-hunt-diagram .es-trace__spans button[data-row-button] {
+    min-height: 2.75rem;
+  }
+}
+
+/* A short screen held narrow (a small phone, or one on its side): the drawing keeps to a box of its own that scrolls inside, so the dock's
+   decision under it comes up on the first screen, and the part the first run names is brought into view inside that box. */
+@media (max-width: 63.999rem) and (max-height: 699.98px) {
+  .es-frame[data-game='gap-hunt'] .es-frame__view {
+    max-height: max(8rem, 100svh - 32rem);
+    overflow: auto;
+  }
 }
 
 /*
@@ -541,5 +579,38 @@
   .es-frame[data-game='gap-hunt'][data-placement='page'][data-phase='play'] .es-frame__dock,
   .es-frame[data-game='gap-hunt'][data-phase='play']:not([data-intro]) .es-frame__dock {
     height: 33svh;
+  }
+}
+
+/*
+ * At a desk the row of the drawing and the dock keeps one height from the first screen on, the first run's included: the first run's parts
+ * scroll in the dock rather than stretch the row, so the drawing's box and the list in it do not move when the first mark ends the first run.
+ */
+@media (min-width: 64rem) {
+  .es-frame[data-game='gap-hunt'][data-placement='page'][data-intro][data-view='2d'] .es-frame__body {
+    height: clamp(26rem, 100svh - 23.5rem, 44rem);
+  }
+
+  .es-frame[data-game='gap-hunt'][data-placement='page'][data-intro][data-view='2d'] .es-frame__diagram {
+    align-self: stretch;
+    max-height: none;
+  }
+}
+
+/* While the first run points at the launch call, the dock's own title stands aside (the first run's title says it), so the coach's words,
+   its title and the ringed call share the dock; a phone's pinned dock is taller for that step, over the drawing. */
+.es-frame[data-game='gap-hunt'][data-intro='move'] .es-hunt-read > .es-hunt-dock__title {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 63.999rem) and (min-height: 700px) {
+  .es-frame[data-game='gap-hunt'][data-placement='page'][data-phase='play'][data-intro='move'] .es-frame__dock {
+    height: 60svh;
+    max-height: 60svh;
   }
 }

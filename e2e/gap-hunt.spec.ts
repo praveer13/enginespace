@@ -351,8 +351,13 @@ test.describe("a lesson's graded block", () => {
     await expect(game).toHaveAttribute('data-mode', 'graded')
     await expect(game.locator('[data-seed]')).toHaveCount(0)
     await expect(page.locator('[data-prove-entry]')).toHaveCount(0)
-    const skip = game.locator('[data-intro-skip]')
-    if ((await skip.count()) > 0) await skip.first().click()
+    // The first run comes once the lesson's ledger is read: it is skipped when it comes, and the guess is then in the dock.
+    await expect(async () => {
+      const skip = game.locator('[data-intro-skip]')
+      if ((await skip.count()) > 0) await skip.first().click()
+      await expect(game.locator('[data-hunt-predict]')).toBeVisible({ timeout: 1_000 })
+      await expect(game.locator('.es-intro')).toHaveCount(0, { timeout: 1_000 })
+    }).toPass({ timeout: 60_000 })
     const seed = await seedNow(page)
     expect(seed).not.toBe(0)
     await caseInList(game, 'attribute', seed, 0)

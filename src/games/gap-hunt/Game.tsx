@@ -20,6 +20,7 @@ import { fromLanes, fromList, notesOf } from './bridge'
 import type { Bridged, Waiting } from './bridge'
 import { WorldCard } from './Card'
 import { Controls } from './Controls'
+import { keepFocusInBox } from './box'
 import { guardPresses } from './hand'
 import { huntKit, partRows } from './kit'
 import { Mirror } from './Mirror'
@@ -210,7 +211,12 @@ function HuntLevel({ levelId, levelTitle, seed, mode, embedded, rev, onFinish, l
 
   // A press that lands where the last one did, on a control that came up under it in between, is ignored (hand.ts).
   const wrap = useRef<HTMLDivElement>(null)
-  useEffect(() => (wrap.current === null ? undefined : guardPresses(wrap.current)), [])
+  useEffect(() => {
+    const root = wrap.current
+    if (root === null) return undefined
+    const undo = [guardPresses(root), keepFocusInBox(root)]
+    return () => undo.forEach((step) => step())
+  }, [])
 
   /** Applies what the bridge says: the actions, in order, or the reason the session would refuse, said aloud and in the dock. */
   const apply = (run: HuntRun, bridged: Bridged) => {
@@ -339,7 +345,15 @@ function HuntLegend() {
     <div className="es-hunt-legend">
       <Legend
         label="Legend: the categories of a step"
-        entries={(['kernel', 'copy', 'cpu-gap', 'both-idle'] as const).map((category) => ({ slot: slotOfCategory(category), word: `${categoryTerm(category)}: ${categoryMeaning(category)}` }))}
+        entries={(['kernel', 'copy', 'cpu-gap', 'both-idle'] as const).map((category) => ({
+          slot: slotOfCategory(category),
+          word: (
+            <>
+              {categoryTerm(category)}
+              <span className="es-hunt-legend__means">: {categoryMeaning(category)}</span>
+            </>
+          ),
+        }))}
       />
       <p className="es-hunt-legend__note" data-hunt-source="">
         Every trace here is made by the course&apos;s model of the step loop. Traces captured from vLLM on real GPUs are not recorded yet.

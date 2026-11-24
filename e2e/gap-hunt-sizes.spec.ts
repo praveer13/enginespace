@@ -50,13 +50,17 @@ async function watchFocus(page: Page): Promise<void> {
               const active = document.activeElement
               if (active === null || active === document.body || active.tagName === 'MAIN') return
               const r = active.getBoundingClientRect()
-              const whole = r.width > 0 && r.height > 0 && r.left >= -0.5 && r.top >= -0.5 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5
-              const hit = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
+              // A box larger than the screen (a table's scroll region) cannot be whole in it: it must cover the screen's middle instead.
+              const oversized = r.height > window.innerHeight || r.width > window.innerWidth
+              const whole = oversized ? r.top < window.innerHeight / 2 && r.bottom > window.innerHeight / 2 : r.width > 0 && r.height > 0 && r.left >= -0.5 && r.top >= -0.5 && r.right <= window.innerWidth + 0.5 && r.bottom <= window.innerHeight + 0.5
+              const cx = (Math.max(r.left, 0) + Math.min(r.right, window.innerWidth)) / 2
+              const cy = (Math.max(r.top, 0) + Math.min(r.bottom, window.innerHeight)) / 2
+              const hit = document.elementFromPoint(cx, cy)
               const owner = active.closest('label') ?? active
               const top = hit !== null && (owner.contains(hit) || hit.contains(active))
               if (!whole || !top) {
                 const name = (active.getAttribute('aria-label') ?? (active as HTMLInputElement).labels?.[0]?.textContent ?? active.textContent ?? active.tagName).trim().replace(/\s+/g, ' ').slice(0, 60)
-                seen.push(`${key}: "${name}" ${whole ? '' : 'is not wholly in view'}${!whole && !top ? ' and ' : ''}${top ? '' : `is under ${hit?.tagName.toLowerCase()}.${hit?.className}`} at ${[r.left, r.top, r.width, r.height].map(Math.round).join(',')}`)
+                seen.push(`${key}: "${name}" ${whole ? '' : 'is not wholly in view'}${!whole && !top ? ' and ' : ''}${top ? '' : `is under ${hit?.tagName.toLowerCase()}.${hit?.className}`} at ${[r.left, r.top, r.width, r.height].map(Math.round).join(',')}${(() => { const box = active.closest('.es-frame__view, [data-dock-main]'); if (box === null) return ''; const b = box.getBoundingClientRect(); return ` in a box at ${Math.round(b.top)} to ${Math.round(b.bottom)}, scrolled ${Math.round(box.scrollTop)} of ${box.scrollHeight - box.clientHeight}` })()}`)
               }
             }),
           120,

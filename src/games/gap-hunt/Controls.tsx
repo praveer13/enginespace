@@ -11,6 +11,7 @@ import { Marker } from '@/design/components/Marker'
 import { sameAction } from '@/games/kit/first-move'
 import { SlotGlyph } from '@/trace/SlotGlyph'
 import { slotOfCategory } from '@/trace/words'
+import { bringIntoBox } from './box'
 import { caseInPlay, spanNameOf, spansIn } from './types'
 import type { Drawing, HuntRun, SpanRow } from './types'
 import { Ns, Words } from './Text'
@@ -39,7 +40,10 @@ export interface ControlsProps {
   onUnmark: (index: number) => void
 }
 
-const focusOn = (element: HTMLElement | null | undefined) => element?.focus({ preventScroll: true })
+const focusOn = (element: HTMLElement | null | undefined) => {
+  element?.focus({ preventScroll: true })
+  bringIntoBox(element ?? null)
+}
 
 export function Controls({ run, drawing, notice, onUnmark }: ControlsProps) {
   const { view } = run
@@ -174,8 +178,17 @@ function ReadPicks({ run, notice }: { run: HuntRun; notice: string | null }) {
     for (const action of actions) run.dispatch(action)
   }
   const ring = run.intro.ring
+  // The first run points at the launch call: the ringed call is brought whole into the dock's view when the ring comes (the learner pressed Next).
+  const picks = useRef<HTMLDivElement>(null)
+  const ringed = ring !== null
+  useEffect(() => {
+    if (!ringed) return
+    // After the first run's own step has taken focus to its title, so the ring is the last thing brought into view.
+    const timer = window.setTimeout(() => bringIntoBox(picks.current?.querySelector('.es-marker[data-kind="ring"]') ?? null), 60)
+    return () => window.clearTimeout(timer)
+  }, [ringed])
   return (
-    <div className="es-hunt-read">
+    <div className="es-hunt-read" ref={picks}>
       <h3 className="es-hunt-dock__title" tabIndex={-1} data-hunt-head="">
         A launch call and its kernel
       </h3>
