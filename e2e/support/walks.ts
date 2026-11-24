@@ -979,7 +979,7 @@ async function huntFirstRun(page: Page, walk: Walk): Promise<void> {
   }
   // On `read` the first run's last step makes the reference's first move with its own button.
   if ((await step()) === 'move') {
-    await tabTo(walk, /^Name .+ as the launch call$/, 20)
+    await tabTo(walk, /^Name \S+$/, 20)
     await page.keyboard.press('Enter')
   }
 }

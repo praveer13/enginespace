@@ -252,7 +252,7 @@ describe('the frame’s exports', () => {
         expect(kit.firstAsk).toBe('none')
         expect(kit.firstMove).toEqual(ghostActions(huntLevel('read', 0))[0])
         expect(kit.firstMove?.t).toBe('cause')
-        expect(kit.firstMoveWords).toMatch(/^Name \S+ as the launch call$/)
+        expect(kit.firstMoveWords).toMatch(/^Name \S+$/)
       } else {
         expect(kit.firstAsk).toBe('required')
         expect(kit.firstMove).toBeNull()

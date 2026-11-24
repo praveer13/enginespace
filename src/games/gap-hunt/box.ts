@@ -30,13 +30,21 @@ export function bringIntoBox(element: Element | null): void {
 /** Brings whatever takes focus inside `root` whole into its box, once the browser's own scroll for the focus is done. Returns the undo. */
 export function keepFocusInBox(root: HTMLElement): () => void {
   let frame = 0
+  // A control the pointer pressed is where the hand is already; and the viewer's span table takes focus to the cursor's row as the cursor walks
+  // the lanes, which would carry the lanes out of their box. Neither is brought anywhere.
+  let pressed = Number.NEGATIVE_INFINITY
+  const onPress = () => {
+    pressed = performance.now()
+  }
   const onFocus = (event: FocusEvent) => {
     const target = event.target
     if (!(target instanceof Element) || target.closest('.es-frame__view, [data-dock-main]') === null) return
+    if (performance.now() - pressed < 600 || target.closest('[data-trace-mirror] tbody') !== null) return
     cancelAnimationFrame(frame)
     frame = requestAnimationFrame(() => bringIntoBox(target.closest('label') ?? target))
   }
   root.addEventListener('focusin', onFocus)
+  root.addEventListener('pointerdown', onPress, true)
   // A box that changes its size (the dock's first run ending, a phone turned) keeps the control in hand whole in it.
   const resized = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(() => {
     const active = document.activeElement
@@ -47,5 +55,6 @@ export function keepFocusInBox(root: HTMLElement): () => void {
     cancelAnimationFrame(frame)
     resized?.disconnect()
     root.removeEventListener('focusin', onFocus)
+    root.removeEventListener('pointerdown', onPress, true)
   }
 }

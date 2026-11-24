@@ -124,6 +124,7 @@ for (const [width, height] of SIZES) {
     test('read: the ringed first move is whole and on top', async ({ page }) => {
       await openHunt(page, 'read', { met: false })
       const game = huntGame(page)
+      await game.locator('.es-intro').first().waitFor()
       for (let guard = 0; guard < 8 && (await game.locator('.es-intro[data-intro="parts"]').count()) > 0; guard++) await game.locator('[data-intro-next]').click()
       await expect(game.locator('.es-intro[data-intro="move"]')).toBeVisible()
       const ring = game.locator('[data-dock] .es-marker[data-kind="ring"] label')

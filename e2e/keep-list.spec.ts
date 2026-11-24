@@ -175,7 +175,7 @@ test.describe('the keep-list: Trace attribution', () => {
     const game = page.locator('section[data-game="gap-hunt"]')
     // The first run names the parts, then makes the reference's first move with its own button: it names the launch call.
     for (let guard = 0; guard < 8 && (await game.locator('.es-intro[data-intro="parts"]').count()) > 0; guard++) await game.locator('[data-intro-next]').click()
-    await game.locator('.es-intro[data-intro="move"] button', { hasText: /^Name .+ as the launch call$/ }).click()
+    await game.locator('.es-intro[data-intro="move"] button', { hasText: /^Name \S+$/ }).click()
     await expect(game.locator('[data-live="moment"]')).toHaveText(/^cudaGraphLaunch carries correlation id \d+, and so do the \d+ kernels it queued on the GPU lane: the call returns at once, and the work runs later\.$/)
     await expect(game.locator(MOMENT).first()).toBeVisible()
     const seconds = (Date.now() - start) / 1000

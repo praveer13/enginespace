@@ -127,7 +127,7 @@ function momentsOf(levelId: HuntLevelId, seed: number): readonly KitMoment<HuntV
 function moveWords(levelId: HuntLevelId, seed: number, action: HuntAction | null): string {
   if (action === null || action.t !== 'cause' || action.event === null) return ''
   const level = huntLevel(levelId, seed)
-  return `Name ${spanView(caseOf(level, 0).hunt.trace, action.event).name} as the launch call`
+  return `Name ${spanView(caseOf(level, 0).hunt.trace, action.event).name}`
 }
 
 /**
@@ -144,7 +144,7 @@ export function huntKit(levelId: HuntLevelId, seed: number): GameKit<HuntAction,
     moments: momentsOf(levelId, seed),
     firstMove: first,
     firstMoveWords: moveWords(levelId, seed, first),
-    firstMoveKind: levelId === 'read' ? 'the reference run’s first; the kernel it started is yours to find' : undefined,
+    firstMoveKind: levelId === 'read' ? 'the reference run’s first, which names the launch call; the kernel it started is yours to find' : undefined,
     firstAsk: levelId === 'read' ? 'none' : 'required',
     askOpen: (view) => view.phase === 'commit',
     isAsk: (action) => action.t === 'commit',

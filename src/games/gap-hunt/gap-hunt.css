@@ -539,6 +539,12 @@
   .es-hunt-diagram .es-trace__spans button[data-row-button] {
     min-height: 2.75rem;
   }
+
+  /* The span table scrolls in a box of its own, so the table that the keys reach fits the drawing's box over the dock. */
+  .es-hunt-diagram .es-trace__spans .es-mirror__region {
+    max-height: 12rem;
+    overflow: auto;
+  }
 }
 
 /* A short screen held narrow (a small phone, or one on its side): the drawing keeps to a box of its own that scrolls inside, so the dock's
@@ -613,4 +619,10 @@
     height: 60svh;
     max-height: 60svh;
   }
+}
+
+/* Room at the foot of the dock while a level is played: a moment that goes, or a mark taken back, shortens what is under Submit, and the dock's
+   scroll would close up over it and carry Submit down; the room takes up the difference. */
+.es-frame[data-game='gap-hunt'][data-phase='play'] .es-frame__dock-main {
+  padding-bottom: 6rem;
 }
