@@ -128,7 +128,7 @@ const SHAPE_SHIFTER_ROW: GameRow = {
 
 const GAP_HUNT_ROW: GameRow = {
   id: 'gap-hunt',
-  modules: ['tr3'],
+  modules: ['tr3', 'capstone'],
   title: 'Trace attribution',
   kcs: ['tr3.trace-anatomy', 'tr3.graph-traces', 'tr3.partition', 'tr3.gap-cause'],
   levels: [

@@ -121,7 +121,8 @@ export function Debrief({ run, outcome, next, onNext, embedded = false }: Debrie
   const { debrief, grade } = outcome
   const level = huntLevel(outcome.record.level, outcome.record.seed)
   const words = copyOf(level, GAP_WORD)
-  const verdict = verdictOf(grade, level.graded)
+  // A practice run on new numbers plays three new steps, and is still practice: only a graded run has a verdict on its pass rule.
+  const verdict = verdictOf(grade, level.graded && run.mode === 'graded')
   const state = finalState(outcome)
   const newNumbers = () => run.restart(drawInBand(huntSession, level.id, crypto.getRandomValues(new Uint32Array(1))[0]))
 
@@ -184,11 +185,9 @@ export function Debrief({ run, outcome, next, onNext, embedded = false }: Debrie
           <Button variant="quiet" aria-describedby={againId} onClick={() => (run.mode === 'graded' ? newNumbers() : run.restart())}>
             Run again
           </Button>
-          {level.graded || level.id === 'gap' || level.id === 'attribute' ? (
-            <Button variant="quiet" onClick={newNumbers}>
-              New numbers
-            </Button>
-          ) : null}
+          <Button variant="quiet" onClick={newNumbers}>
+            New numbers
+          </Button>
         </>
       }
     >

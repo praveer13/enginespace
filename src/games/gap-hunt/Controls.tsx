@@ -30,7 +30,7 @@ import { categoryTerm } from './words'
  * them. After the guess is committed, focus goes to the marks' heading, a value and not a control, so a second Enter presses nothing.
  */
 
-export interface DockProps {
+export interface ControlsProps {
   run: HuntRun
   drawing: Drawing
   /** Why the last request was refused, in words, or null. */
@@ -41,7 +41,7 @@ export interface DockProps {
 
 const focusOn = (element: HTMLElement | null | undefined) => element?.focus({ preventScroll: true })
 
-export function Dock({ run, drawing, notice, onUnmark }: DockProps) {
+export function Controls({ run, drawing, notice, onUnmark }: ControlsProps) {
   const { view } = run
   const root = useRef<HTMLDivElement>(null)
   // The guess committed: focus goes on to the head of what comes next, where a second press of Enter does nothing.
@@ -246,6 +246,12 @@ function MarksPanel({ run, drawing, notice, onUnmark }: { run: HuntRun; drawing:
   const attribute = view.level === 'attribute'
   const own = view.marks.map((mark, index) => ({ mark, index })).filter(({ mark }) => !mark.locked)
   const locked = view.marks.length - own.length
+  // The list keeps the room of the most marks it has held in this step: a mark taken back leaves its row blank, so the dock's scroll does not
+  // close up and carry Submit and the lines over it down under the hand.
+  const [most, setMost] = useState({ at: view.at, rows: own.length })
+  const rows = most.at === view.at ? Math.max(most.rows, own.length) : own.length
+  if (most.at !== view.at || most.rows !== rows) setMost({ at: view.at, rows })
+  const blanks = rows - own.length
   const missing = view.cause === null ? 'Name the cause before you submit.' : attribute && view.unaccountedNs > 0 ? 'Every ns of the step needs a category before you submit.' : !attribute && own.length === 0 ? 'Mark the gap before you submit.' : null
   return (
     <div className="es-hunt-marks">
@@ -281,11 +287,11 @@ function MarksPanel({ run, drawing, notice, onUnmark }: { run: HuntRun; drawing:
         ) : (
           <>
             In the lanes, <kbd>K</kbd> and <kbd>J</kbd> walk a lane&apos;s edges, <kbd>M</kbd> starts a mark and ends it, <kbd>1</kbd> to <kbd>4</kbd> give it a
-            category and <kbd>X</kbd> names the call at the cursor as the cause. The plates over the lanes do the same.
+            category and <kbd>X</kbd> names the call at the cursor as the cause. The buttons over the lanes do the same.
           </>
         )}
       </p>
-      {own.length === 0 ? null : (
+      {own.length + blanks === 0 ? null : (
         <ol className="es-hunt-own" aria-label="Your marks, in the order you made them">
           {own.map(({ mark, index }) => (
             <li key={`${index}-${mark.fromNs}-${mark.toNs}-${mark.category}`} className="es-hunt-own__item" data-own-mark={index}>
@@ -297,6 +303,9 @@ function MarksPanel({ run, drawing, notice, onUnmark }: { run: HuntRun; drawing:
                 Take back
               </Button>
             </li>
+          ))}
+          {Array.from({ length: blanks }, (_, at) => (
+            <li key={`blank-${at}`} className="es-hunt-own__item" data-own-blank="" aria-hidden="true" />
           ))}
         </ol>
       )}

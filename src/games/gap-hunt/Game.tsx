@@ -19,7 +19,7 @@ import { slotOfCategory } from '@/trace/words'
 import { fromLanes, fromList, notesOf } from './bridge'
 import type { Bridged, Waiting } from './bridge'
 import { WorldCard } from './Card'
-import { Dock } from './Dock'
+import { Controls } from './Controls'
 import { guardPresses } from './hand'
 import { huntKit, partRows } from './kit'
 import { Mirror } from './Mirror'
@@ -43,8 +43,8 @@ import './gap-hunt.css'
 
 const ROLE = ROSTER.find((entry) => entry.id === GAP_HUNT.id)?.role ?? ''
 
-/** The drawing: a chunk of its own, with the trace viewer and the list (Diagram.tsx). */
-const Diagram = lazy(() => import('./Diagram'))
+/** The drawing: a chunk of its own, with the trace viewer and the list (View2D.tsx). */
+const View2D = lazy(() => import('./View2D'))
 /** The result loads when a run ends, not before. */
 const Debrief = lazy(() => import('./Debrief').then((module) => ({ default: module.Debrief })))
 
@@ -53,7 +53,7 @@ export const WAITING_LEVELS = [
   {
     id: 'pinned',
     title: 'Real traces',
-    line: "Traces captured from vLLM on real GPUs are not recorded yet. Every trace here is made by the course's model of the step loop, and the level Every nanosecond, on those traces, counts for this module meanwhile.",
+    line: "Traces captured from vLLM on real GPUs are not recorded yet. Every trace here is made by the course's model of the step loop, and a graded run of Every nanosecond on those traces counts for this module meanwhile.",
   },
   {
     id: 'yours',
@@ -128,7 +128,7 @@ export default function Game({ level, mode: asked = 'practice', placement = 'pag
   const modeSwitch = (
     <>
       <span className="es-hunt__mode" data-hunt-mode={graded ? 'graded' : 'practice'}>
-        {graded ? 'Graded: three new steps, no undo.' : entry.graded ? 'Practice: one step, the same each time, with undo.' : 'Practice: the same step each time, with undo.'}
+        {graded ? 'Graded: three new steps, no undo.' : entry.graded ? 'Practice, with undo. New numbers deals three new steps to practise on.' : 'Practice, with undo. New numbers deals a new step.'}
       </span>
       {entry.graded ? (
         <Button
@@ -272,7 +272,7 @@ function HuntLevel({ levelId, levelTitle, seed, mode, embedded, rev, onFinish, l
         )}
         legend={() => <HuntLegend />}
         dock={(run) => (
-          <Dock
+          <Controls
             run={run}
             drawing={drawing}
             notice={held.notice !== null && held.notice.turns === run.turns && held.at === run.view.at ? held.notice.why : null}
@@ -326,7 +326,7 @@ function Board({
         </p>
       }
     >
-      <Diagram run={run} notes={notes} drawing={drawing} onDrawing={onDrawing} onLanes={onLanes} onList={onList} />
+      <View2D run={run} notes={notes} drawing={drawing} onDrawing={onDrawing} onLanes={onLanes} onList={onList} />
     </Suspense>
   )
 }

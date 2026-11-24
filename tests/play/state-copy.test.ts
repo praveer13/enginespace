@@ -19,6 +19,10 @@ import { copyOf, wordsOf } from '@es/play/loop/full/session'
 import { POOL_COPY } from '@es/play/pool/copy'
 import { copyOf as shiftCopyOf } from '@es/play/shape-shifter/copy'
 import { SHAPE_SHIFTER } from '@es/play/shape-shifter/entry'
+import { copyOf as huntCopyOf } from '@es/play/gap-hunt/copy'
+import { GAP_HUNT } from '@es/play/gap-hunt/entry'
+import { huntLevel } from '@es/play/gap-hunt/session'
+import { GAP_WORD } from '@/copy/terms'
 import { shiftLevel } from '@es/play/shape-shifter/session'
 import { VERIFIER_COPY } from '@es/play/verifier/copy'
 import { referenceWalks } from './state-copy-support'
@@ -99,6 +103,8 @@ const IDS: Readonly<Record<string, readonly string[]>> = {
     '.runs[].status',
   ],
   verifier: ['.labels[]', '.level.cards[]', '.level.id'],
+  // Trace attribution: the level, an action's name and a mark's category.
+  'gap-hunt': ['.history[].category', '.history[].t', '.level.id', '.runs[].marks[].category'],
 }
 
 /** What an id looks like: no space, no sentence, and nothing but the characters of the engines' own names. */
@@ -177,6 +183,8 @@ describe('the words are in copy.ts, by level id and stage id', () => {
     'broken-bench': BENCH_COPY,
     // Tensor views' words are made from each level's own figures, so its table is read from the levels on their practice seeds.
     'shape-shifter': Object.fromEntries(SHAPE_SHIFTER.levels.map((level) => [level.id, shiftCopyOf(shiftLevel(level.id, level.practiceSeed))])),
+    // So are Trace attribution's, with the form's word from the terms table.
+    'gap-hunt': Object.fromEntries(GAP_HUNT.levels.map((level) => [level.id, huntCopyOf(huntLevel(level.id, level.practiceSeed), GAP_WORD)])),
   }
 
   test('each level the registry lists has a title (the one the registry shows) and a prompt, and the copy lists no other', () => {

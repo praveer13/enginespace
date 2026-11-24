@@ -16,13 +16,12 @@ import type { GameKit, KitMoment, KitPart } from '@/games/kit/first-move'
 
 /** Where a part is drawn: the lanes' gutter at a desk, and the list's columns on a phone. The first that is on the page takes the callout. */
 const ANCHORS = {
-  cpu: '[data-trace-tape] .es-trace__lane[data-kind="cpu-thread"], [data-trace-list] [data-stretch="0"] [data-side="cpu"]',
-  calls: '[data-trace-tape] .es-trace__lane[data-kind="cuda-api"], [data-hunt-calls] legend',
-  gpu: '[data-trace-tape] .es-trace__lane[data-kind="gpu-stream"], [data-trace-list] [data-stretch="0"] [data-side="gpu"]',
+  cpu: '.es-trace__lane[data-kind="cpu-thread"], [data-trace-list] [data-stretch="0"] [data-side="cpu"]',
+  calls: '.es-trace__lane[data-kind="cuda-api"], [data-hunt-calls] legend',
+  gpu: '.es-trace__lane[data-kind="gpu-stream"], [data-trace-list] [data-stretch="0"] [data-side="gpu"]',
   table: '[data-trace-mirror] caption, [data-trace-list] caption',
   cause: '[data-trace-bar] [data-command="cause"], [data-list-cause] legend, [data-hunt-cause]',
   unaccounted: '.es-frame__readout [data-readout-id="unaccounted"], [data-hunt-unaccounted]',
-  marks: '[data-trace-tape] .es-trace__lane[data-kind="rail"], [data-list-tally]',
   gapWord: '.es-frame__legend .es-legend__entry:nth-child(3)',
   switch: '[data-hunt-replay]',
 } as const
@@ -54,7 +53,7 @@ export function partRows(level: HuntLevelId): KitPart[] {
     case 'gap':
       return [
         ...LANES,
-        part('gap', 'gap', 'A stretch of the step in which no kernel and no copy runs on any stream: the GPU is idle. You mark it from one edge to the other.', ANCHORS.marks),
+        part('gap', 'gap', 'A stretch of the step in which no kernel and no copy runs on any stream: the GPU is idle. You mark it from one edge to the other.', ANCHORS.gpu),
         part('cause', 'cause', "The frame or call of the main thread that kept the launch queue empty: the one that covers most of the gap's lead-in.", ANCHORS.cause),
       ]
     case 'attribute':
@@ -102,7 +101,7 @@ function momentsOf(levelId: HuntLevelId, seed: number): readonly KitMoment<HuntV
   const overlap: KitMoment<HuntView> = {
     id: 'overlap',
     line: (before, after) => (after.overlap && !before.overlap ? 'Two of your marks of different categories cover the same ns. Every ns of a step belongs to one category: take one of them back.' : null),
-    anchor: () => ANCHORS.marks,
+    anchor: () => ANCHORS.gpu,
   }
   const accounted: KitMoment<HuntView> = {
     id: 'accounted',
@@ -151,7 +150,7 @@ export function huntKit(levelId: HuntLevelId, seed: number): GameKit<HuntAction,
     isAsk: (action) => action.t === 'commit',
     askWords: () => words.predict?.ask ?? null,
     askLead:
-      levelId === 'graphs' ? 'Count the kernels below, with the replay drawn at node level, then commit the count: the level ends on it.' : undefined,
+      levelId === 'graphs' ? 'Draw the replay at node level, count the kernels it ran in the step, then commit the count: the level ends on it.' : undefined,
     levelParts,
   }
 }

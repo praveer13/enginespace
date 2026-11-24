@@ -317,6 +317,12 @@
   border-top: 1px solid var(--es-paper-rule);
 }
 
+/* A row a take-back left: as tall as a row with its button, and blank. */
+.es-hunt-own__item[data-own-blank] {
+  min-height: calc(2.75rem + 2 * var(--es-space-1) + 1px);
+  border-top-color: transparent;
+}
+
 .es-hunt-own__words {
   min-width: 0;
   font-size: var(--es-size-note);
@@ -496,4 +502,44 @@
 
 .es-hunt-diagram .es-trace__head {
   gap: var(--es-space-1) var(--es-space-4);
+}
+
+/* On a phone every control of the drawing is a touch target of at least 44 px: the viewer's buttons and the rows of its span table too. */
+@media (max-width: 63.999rem) {
+  .es-hunt-diagram :is(.es-button, [data-row-button], .es-mirror button) {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+  }
+}
+
+/*
+ * A named moment is said under the decision, never over it, so Submit and the lines over it do not move down when it comes: in play the dock
+ * is one column of the guess or the marks' lines and Submit, then the moment, then the hint and the learner's own marks. At the result it
+ * stands over the verdict, as in every game.
+ */
+.es-frame[data-game='gap-hunt'][data-phase='play'] .es-frame__dock-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--es-space-3);
+}
+
+.es-frame[data-game='gap-hunt'][data-phase='play'] :is(.es-hunt-dock, .es-hunt-marks, .es-hunt-read) {
+  display: contents;
+}
+
+.es-frame[data-game='gap-hunt'][data-phase='play'] .es-frame__dock-main > .es-frame__moment {
+  order: 3;
+  margin: 0;
+}
+
+.es-frame[data-game='gap-hunt'][data-phase='play'] :is(.es-hunt-dock__how, .es-hunt-own) {
+  order: 4;
+}
+
+/* A phone's pinned dock keeps one height while a level is played, so what is in it stays where the hand is when a mark or a moment comes. */
+@media (max-width: 63.999rem) and (min-height: 700px) {
+  .es-frame[data-game='gap-hunt'][data-placement='page'][data-phase='play'] .es-frame__dock,
+  .es-frame[data-game='gap-hunt'][data-phase='play']:not([data-intro]) .es-frame__dock {
+    height: 33svh;
+  }
 }

@@ -133,7 +133,7 @@ describe('the mapping, one row a test', () => {
 
   // W2b-T70: packages/sim/trace/ is the sim row's now (engine-floor stands on it too); src/trace/ adds the games that embed the viewer once registered.
   test('src/trace/ gives trace-view', () => {
-    for (const file of ['src/trace/a.ts']) expect(step(on(file), 'features', false)?.specs).toEqual(['trace-view'])
+    for (const file of ['src/trace/a.ts']) expect(step(on(file), 'features', false)?.specs).toEqual(['gap-hunt', 'gap-hunt-sizes', 'lesson-games', 'lesson-games-scene', 'lesson-predict', 'trace-view'])
   })
 
   test('src/front/ gives front', () => {
@@ -616,7 +616,9 @@ describe('the rows of W2b-T70', () => {
     expect(ids(kv)).toEqual(FORGE_IDS)
     expect(step(on('packages/sim/tiers/a.ts'), 'features', false)?.specs).toEqual(['forge-hybrid-kv'])
     const trace = on('packages/sim/trace/b.ts')
-    expect(step(trace, 'features', false)?.specs).toEqual([...step(on('src/games/engine-floor/a.ts'), 'features', false)?.specs ?? [], 'trace-view'].sort())
+    // Trace attribution stands on it too, since it joined the registry (W2-T20).
+    const standing = [...(step(on('src/games/engine-floor/a.ts'), 'features', false)?.specs ?? []), ...(step(on('src/games/gap-hunt/a.ts'), 'features', false)?.specs ?? []), 'trace-view']
+    expect(step(trace, 'features', false)?.specs).toEqual([...new Set(standing)].sort())
     expect(ids(trace)).toEqual(GRADER_IDS)
     expect(nightly(on('packages/sim/core/rng.ts'))?.grep).toBe(walkGrep(GAMES))
     expect(on('packages/sim/index.ts').steps).toEqual(on('src/forge/a.ts').steps)

@@ -10,7 +10,7 @@ import type { GameEntry } from '../types'
 
 export const GAP_HUNT: GameEntry = {
   id: 'gap-hunt',
-  modules: ['tr3'],
+  modules: ['tr3', 'capstone'],
   title: 'Trace attribution',
   subtitle: 'Every nanosecond of a step belongs to a kernel, a copy, a CPU gap or idle.',
   // 2D only (GAMES.md §6).

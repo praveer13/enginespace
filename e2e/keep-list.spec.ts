@@ -8,6 +8,8 @@
  *   4. The step loop's idle boxes close when async scheduling goes on, and the first bubble is named.
  *   5. A debrief puts the learner's run against the reference.
  *   6. Tensor views' `transpose` is a view: the buffer does not move, the strides swap, nothing is moved, and the moment names the view.
+ *   7. Trace attribution's launch call and its kernel carry one correlation id: in the scripted first run of `read` the moment says so, with
+ *      the call's id, in under 60 s from the page's load.
  *
  *   Time to the first payoff: from landing on `/`, the first named moment appears within six actions; in each game's scripted first run its
  *   first named moment appears before the run ends. "Nothing dead": no disabled primary control without a reason, no lock and no empty box
@@ -20,7 +22,7 @@ import type { Locator, Page } from '@playwright/test'
 import { handsOf } from './support/moves'
 import { copyProblems } from './support/screens'
 import { expect, open, quiet, test, withSettings } from './support/site'
-import { floorWithHands, poolNightWith, shiftWalkWith } from './support/walks'
+import { floorWithHands, huntWalkWith, poolNightWith, shiftWalkWith } from './support/walks'
 import { walkOf } from './support/front'
 
 test.use({ viewport: { width: 1440, height: 900 } })
@@ -162,6 +164,27 @@ test.describe('the keep-list: Tensor views', () => {
     })(page, walkOf(page))
     expect(moment, 'the scripted first run named the view before it ended').not.toBe('')
     await expect(game.locator('[data-result]')).toContainText(/against the reference|reference/i)
+  })
+})
+
+test.describe('the keep-list: Trace attribution', () => {
+  test('7. a launch call and its kernel carry one correlation id: the scripted first run of `read` names it, with the call\'s id, in under 60 s', async ({ page, context }) => {
+    await withSettings(context, { view3d: false })
+    const start = Date.now()
+    await open(page, '/play/gap-hunt?level=read')
+    const game = page.locator('section[data-game="gap-hunt"]')
+    // The first run names the parts, then makes the reference's first move with its own button: it names the launch call.
+    for (let guard = 0; guard < 8 && (await game.locator('.es-intro[data-intro="parts"]').count()) > 0; guard++) await game.locator('[data-intro-next]').click()
+    await game.locator('.es-intro[data-intro="move"] button', { hasText: /^Name .+ as the launch call$/ }).click()
+    await expect(game.locator('[data-live="moment"]')).toHaveText(/^cudaGraphLaunch carries correlation id \d+, and so do the \d+ kernels it queued on the GPU lane: the call returns at once, and the work runs later\.$/)
+    await expect(game.locator(MOMENT).first()).toBeVisible()
+    const seconds = (Date.now() - start) / 1000
+    expect(seconds, 'seconds from the page\'s load to the named moment').toBeLessThan(60)
+    console.log(`Trace attribution: the first named moment ${seconds.toFixed(1)} s after the page's load`)
+    // The run goes on to its end, and the debrief puts the learner's pick against the reference.
+    await huntWalkWith('read')(page, walkOf(page))
+    await expect(game.locator('[data-result]')).toContainText('correlation id')
+    expect(await copyProblems(page)).toEqual([])
   })
 })
 

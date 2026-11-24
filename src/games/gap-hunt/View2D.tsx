@@ -21,7 +21,7 @@ import type { Drawing, HuntRun } from './types'
  * leaves as the session's actions.
  */
 
-export interface DiagramProps {
+export interface View2DProps {
   run: HuntRun
   /** The marks the drawings show, from the session (bridge.ts `notesOf`). */
   notes: Annotations
@@ -37,7 +37,7 @@ export interface DiagramProps {
 /** How much of the step's length is shown either side of it when the lanes open on it. */
 const MARGIN = 0.04
 
-export default function Diagram({ run, notes, drawing, onDrawing, onLanes, onList }: DiagramProps) {
+export default function View2D({ run, notes, drawing, onDrawing, onLanes, onList }: View2DProps) {
   const c = caseInPlay(run)
   const { view } = run
   const graphs = view.level === 'graphs'

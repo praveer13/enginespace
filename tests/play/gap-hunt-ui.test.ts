@@ -32,7 +32,7 @@ import { guardPresses, SAME_SPOT, SAME_TIME, strayPress } from '@/games/gap-hunt
 import { huntKit, partRows } from '@/games/gap-hunt/kit'
 import { causeRuleOf, caseInPlay } from '@/games/gap-hunt/types'
 import { WAITING_LEVELS } from '@/games/gap-hunt/Game'
-import { Dock } from '@/games/gap-hunt/Dock'
+import { Controls } from '@/games/gap-hunt/Controls'
 import { Mirror } from '@/games/gap-hunt/Mirror'
 import { Readout } from '@/games/gap-hunt/Readout'
 import type { HuntRun } from '@/games/gap-hunt/types'
@@ -285,13 +285,13 @@ describe('the frame’s exports', () => {
 
   test('the dock asks the guess before any mark, then shows the counter, the cause and Submit; the readout holds no answer to the guess', () => {
     const state = huntInit(huntLevel('attribute', 0))
-    const dock = renderToStaticMarkup(h(Dock, { run: runOf('attribute', 0, state), drawing: 'lanes', notice: null, onUnmark: () => undefined }))
+    const dock = renderToStaticMarkup(h(Controls, { run: runOf('attribute', 0, state), drawing: 'lanes', notice: null, onUnmark: () => undefined }))
     expect(dock).toContain('data-hunt-predict')
     expect(dock).not.toContain('data-hunt-submit')
-    const held = renderToStaticMarkup(h(Dock, { run: runOf('attribute', 0, state, { intro: { askShown: false, ring: null } }), drawing: 'lanes', notice: null, onUnmark: () => undefined }))
+    const held = renderToStaticMarkup(h(Controls, { run: runOf('attribute', 0, state, { intro: { askShown: false, ring: null } }), drawing: 'lanes', notice: null, onUnmark: () => undefined }))
     expect(held).not.toContain('data-hunt-predict')
     const marked = guessed('attribute', 0)
-    const after = renderToStaticMarkup(h(Dock, { run: runOf('attribute', 0, marked), drawing: 'list', notice: WHY.locked, onUnmark: () => undefined }))
+    const after = renderToStaticMarkup(h(Controls, { run: runOf('attribute', 0, marked), drawing: 'list', notice: WHY.locked, onUnmark: () => undefined }))
     expect(after).toContain('data-hunt-submit')
     expect(after).toContain('data-hunt-unaccounted')
     expect(after).toContain('Pick a category for each stretch')
