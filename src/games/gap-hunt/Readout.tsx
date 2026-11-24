@@ -23,8 +23,9 @@ function itemsOf(view: HuntView): readonly Item[] {
   const submitted = view.passed.filter((passed) => passed !== null).length
   const items: Item[] = [
     { id: 'window', label: 'ns in the step', count: view.window.ns, value: <Ns value={view.window.ns} /> },
-    { id: 'marks', label: 'your marks', count: own, value: <span className="font-numeric">{own}</span> },
   ]
+  // `graphs` asks a count, and takes no marks.
+  if (view.level !== 'graphs') items.push({ id: 'marks', label: 'your marks', count: own, value: <span className="font-numeric">{own}</span> })
   if (view.level === 'attribute') items.push({ id: 'unaccounted', label: 'ns unaccounted', count: view.unaccountedNs, value: <Ns value={view.unaccountedNs} /> })
   if (view.of > 1)
     items.push({
