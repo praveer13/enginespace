@@ -968,6 +968,18 @@ async function arrowToRadio(page: Page, walk: Walk, selector: string, limit = 60
   throw new Error(`the arrows never reached ${selector}`)
 }
 
+/** The dock's case line ("The step to attribute: 2 of 3"), or null at the result. */
+const huntCase = (page: Page): Promise<string | null> =>
+  page.evaluate(() => document.querySelector('[data-hunt-case]')?.textContent?.replace(/\s+/g, ' ').trim() ?? null)
+
+/** Waits until the case that was submitted has given way to the next one, or to the result: the dock updates a tick after Enter. */
+async function huntCaseAdvanced(page: Page, before: string | null, what: string): Promise<void> {
+  if (before === null) return
+  await expect.poll(() => huntCase(page), { message: `the case after ${what}`, timeout: 10_000 }).not.toBe(before)
+  // The case line changes a render before the new case's controls do: two frames put them on the page before the next Tab.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(() => resolve(null)))))
+}
+
 /** Through the first run's parts, with Next, as a keyboard does. */
 async function huntFirstRun(page: Page, walk: Walk): Promise<void> {
   const step = () => huntGame(page).locator('.es-intro').first().getAttribute('data-intro', { timeout: 2_000 }).catch(() => null)
@@ -989,7 +1001,9 @@ async function huntGuess(page: Page, walk: Walk, plan: HuntPlan, level: HuntLeve
   if (level === 'graphs') {
     await tabToMatch(page, walk, '[data-hunt-count] input')
     await page.keyboard.type(String(plan.kernels))
+    const before = await huntCase(page)
     await page.keyboard.press('Enter')
+    await huntCaseAdvanced(page, before, 'the count')
     return
   }
   await tabToMatch(page, walk, '[data-hunt-predict] input[type="radio"]')
@@ -1019,7 +1033,9 @@ async function huntList(page: Page, walk: Walk, plan: HuntPlan): Promise<void> {
     await arrowToRadio(page, walk, `[data-cause-span="${plan.cause}"] input`)
   }
   await tabToMatch(page, walk, '[data-hunt-submit]:not(:disabled)')
+  const before = await huntCase(page)
   await page.keyboard.press('Enter')
+  await huntCaseAdvanced(page, before, 'the marks')
 }
 
 /** `read` by keys: the launch call and the kernel, each in its radio group in the dock, then Submit. */
@@ -1034,7 +1050,9 @@ async function huntRead(page: Page, walk: Walk, plan: HuntPlan): Promise<void> {
   await page.keyboard.press('Space')
   await arrowToRadio(page, walk, `[data-hunt-kernels] [data-span="${target.kernel}"] input`)
   await tabToMatch(page, walk, '[data-hunt-submit]:not(:disabled)')
+  const before = await huntCase(page)
   await page.keyboard.press('Enter')
+  await huntCaseAdvanced(page, before, 'the launch call and its kernel')
 }
 
 /**
@@ -1051,6 +1069,8 @@ export const huntWalkWith = (level: HuntLevelId, seed = practiceSeed('gap-hunt',
     if (level === 'read') await huntRead(page, walk, plan)
     else if (level !== 'graphs') await huntList(page, walk, plan)
   }
+  // The dock says "Reading the run…" while the result loads; the live line is set with the result, so the phase is waited on first.
+  await page.locator('section[data-game="gap-hunt"][data-phase="result"]').waitFor()
   await expect(outcome(page)).toHaveText('The run is over. The result is in the dock.')
   const verdict = page.locator('[data-result] [data-result-heading]')
   await expect(verdict).toHaveText(built.graded ? 'Passed' : 'Finished (practice)')
