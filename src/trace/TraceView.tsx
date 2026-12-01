@@ -102,14 +102,18 @@ function Viewer({ trace, traceId, title, headingLevel = 2, initialWindow, defaul
 
   // The marks leave through the host's callback, and not on the first render.
   const reported = useRef(state.notes)
+  // Every notes object the host sends in is host-owned: when a second update arrives before the first sync renders, the first must not echo back.
+  const synced = useRef(new WeakSet<Annotations>())
   // The host's marks, where it owns them, replace the viewer's whenever it sends new ones; they are not sent back to it.
   useEffect(() => {
-    if (held !== undefined) dispatch({ t: 'sync', notes: held })
+    if (held === undefined) return
+    synced.current.add(held)
+    dispatch({ t: 'sync', notes: held })
   }, [held])
   useEffect(() => {
     if (reported.current === state.notes) return
     reported.current = state.notes
-    if (held !== undefined && state.notes === held) return
+    if (held !== undefined && (state.notes === held || synced.current.has(state.notes))) return
     onNotesChange?.(state.notes)
   }, [state.notes, onNotesChange, held])
 

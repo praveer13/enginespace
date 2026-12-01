@@ -548,11 +548,17 @@
 }
 
 /* A short screen held narrow (a small phone, or one on its side): the drawing keeps to a box of its own that scrolls inside, so the dock's
-   decision under it comes up on the first screen, and the part the first run names is brought into view inside that box. */
+   decision under it comes up on the first screen, and the part the first run names is brought into view inside that box. Inside that 8rem
+   box, a radio's scroll margin stays 8 px so ArrowDown does not push a tall cause row past the box's foot before the next frame runs. */
 @media (max-width: 63.999rem) and (max-height: 699.98px) {
   .es-frame[data-game='gap-hunt'] .es-frame__view {
     max-height: max(8rem, 100svh - 32rem);
     overflow: auto;
+  }
+
+  .es-frame[data-game='gap-hunt'] .es-frame__view :is(.es-tlist__cat, .es-tlist__option) input,
+  .es-frame[data-game='gap-hunt'] :is(.es-hunt-plate, .es-hunt-pick) input {
+    scroll-margin-block: 0.5rem;
   }
 }
 
