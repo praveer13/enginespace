@@ -5,6 +5,7 @@
     enginespace grade <lab>.<stage> --challenge <token>  grade a stage on a challenge from the site, and write its bundle
     enginespace receipt verify <file>                    the browser's first three rules, run locally
     enginespace selftest [--gpu]                         the grader's own tests; --gpu adds the GPU smoke
+    enginespace trace check <file>                       check a trace@1 file on the pod (schema, T1 meta, step windows, privacy, SHA-256)
     enginespace trace export <input> --format <fmt>      normalise a torch-profiler or nsys capture into trace@1
     enginespace version                                  the grader's name, version and source hash
 
@@ -83,11 +84,21 @@ def _receipt(argv: Sequence[str]) -> int:
 
 
 def _trace(argv: Sequence[str]) -> int:
-    help_text = "usage: enginespace trace export <input> --format torch|nsys-sqlite [--out FILE] [options]\n\n`enginespace trace export --help` says more.\n"
+    help_text = (
+        "usage: enginespace trace <command> [options]\n\n"
+        "commands:\n"
+        "  export  <input> --format torch|nsys-sqlite [--out FILE] [options]\n"
+        "  check   <file> [--forbid WORD]... [--json]\n\n"
+        "`enginespace trace <command> --help` says more.\n"
+    )
     if argv and argv[0] == "export":
         from .trace import export
 
         return export.main(argv[1:])
+    if argv and argv[0] == "check":
+        from .trace import check
+
+        return check.main(argv[1:])
     wanted = bool(argv) and argv[0] in ("-h", "--help")
     (sys.stdout if wanted else sys.stderr).write(help_text)
     return EXIT_OK if wanted else EXIT_USAGE
@@ -150,7 +161,7 @@ COMMANDS: dict[str, tuple[Callable[[Sequence[str]], int], str]] = {
     "fetch": (_fetch, "download the files that a lab pins into the cache, and keep only those whose SHA-256 is the manifest's: fetch <lab>"),
     "grade": (_grade, "grade a stage on a challenge token from the site, and write its bundle: grade <lab>.<stage> --challenge <token>"),
     "receipt": (_receipt, "receipt verify <file>: the browser's first three rules, run locally"),
-    "trace": (_trace, "trace export <input> --format torch|nsys-sqlite: normalise a profiler capture into trace@1"),
+    "trace": (_trace, "trace export|check: normalise a profiler capture into trace@1, or check a trace@1 file before bringing it home"),
     "selftest": (_selftest, "run the grader's own checks, and its tests where they are installed (--gpu adds the GPU smoke, and fails with no CUDA GPU)"),
     "version": (_version, "print the grader's name, version and source hash"),
 }

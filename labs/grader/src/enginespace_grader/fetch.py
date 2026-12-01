@@ -408,6 +408,15 @@ def _lab_of(reference: Reference) -> str:
     return reference.labs[0] if reference.labs else "<lab>"
 
 
+def _env_of(lab: str) -> str:
+    try:
+        from .labs import load_lab
+
+        return load_lab(lab).environment
+    except Exception:
+        return "<env>"
+
+
 def cached_file(reference: Reference, cache: Path | None = None) -> Path:
     """The file of an entry in the cache, after checking its size and SHA-256 again. This is how a lab reads a fetched input.
 
@@ -416,7 +425,12 @@ def cached_file(reference: Reference, cache: Path | None = None) -> Path:
     """
     destination = _destination(default_cache() if cache is None else Path(cache), reference)
     if not _is_verified(destination, reference):
-        raise GraderError(f"{reference.path} is missing from the cache, or is not the file the manifest pins. Run `enginespace fetch {_lab_of(reference)}` to download it")
+        lab = _lab_of(reference)
+        env = _env_of(lab)
+        raise GraderError(
+            f"{reference.path} is missing from the cache, or is not the file the manifest pins. "
+            f"Run `uv run --project envs/{env} enginespace fetch {lab}` to download it"
+        )
     return destination
 
 
