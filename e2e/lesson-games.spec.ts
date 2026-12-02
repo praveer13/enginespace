@@ -47,9 +47,9 @@ function titleOf(block: LessonGame): string {
 }
 
 test.describe('the blocks', () => {
-  test('are the game blocks that the course holds (49 today), in all its lessons but three', () => {
+  test('are the game blocks that the course holds (50 today), in all its lessons but four', () => {
     expect(BLOCKS.length).toBe(TOTAL_GAME_BLOCKS)
-    expect(lessonsOf(BLOCKS).length).toBe(TOTAL_LESSONS - 3)
+    expect(lessonsOf(BLOCKS).length).toBe(TOTAL_LESSONS - 4)
   })
 })
 

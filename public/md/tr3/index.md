@@ -13,13 +13,15 @@ Prerequisites (advice, never a lock): `ks:T0.L6`, `ks:T4.L3`, `tr2`.
 
 A step's wall time is an account, and a profiler trace is the ledger that closes it: read tracks and flows, capture a chosen step window, partition every nanosecond into GPU work, CPU gaps and idle time, and name each gap's cause off the launch queue. Every trace in the browser part is made by the course's model of the step loop and labelled synthetic, and the GPU profiling lab is not published yet.
 
-The first lesson builds on kernelspace T0.L6, which taught reading a profile and its wait bars; here you read timelines instead of stacks. TR2 is strongly advised, since the module's attribution and lab test TR2's step-loop predictions. TR1 (lessons four to six, the engine's processes) and TR0 (lesson two's syncs and lesson five's NVTX annotation) are advised and not needed: this module gives a stream, a sync and the blocking calls in its own words.
+The built lessons build on kernelspace T0.L6 (reading a profile and its wait bars; here you read timelines instead of stacks), kernelspace T5.L10 (vLLM and SGLang's serving architecture) and kernelspace T7.L2 (cutting warm-up by a rule). TR2 is strongly advised, since the module's attribution and lab test TR2's step-loop predictions. TR1 (lessons four to six, the engine's processes) and TR0 (lesson two's syncs and lesson five's NVTX annotation) are advised and not needed: this module gives a stream, a sync and the blocking calls in its own words.
 
 ## The browser part
 
-The browser part is planned as six lessons and one game, and none of it needs a GPU. The first lesson is published now; the remaining five are being written.
+The browser part is planned as six lessons and one game, and none of it needs a GPU. The first three lessons are published now; the remaining three are being written.
 
 1. A trace is evidence: tracks, spans, correlation ids and flows.
+2. Capturing vLLM at `v0.33.0`: `--profiler-config`, a chosen step window, Perfetto.
+3. nsys and CUDA graphs: node-level traces, and what disappears inside a graph.
 
 TR3's six lessons are six separate subjects: reading a trace, two capture tools, the partition and gap causes, byte floors and flat curves, and a second engine's profiler. So no lesson carries a table of what changed since the one before.
 
@@ -43,3 +45,5 @@ Credit follows the same line. The module is browser-complete when its lessons' T
 ## Lessons
 
 - [A trace is evidence: tracks, spans, correlation ids and flows](l1-a-trace-is-evidence.md): lesson `tr3.l1`, about 35 minutes [estimated]
+- [Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto](l2-capturing-vllm-at-v0-33-0.md): lesson `tr3.l2`, about 20 minutes [estimated]
+- [nsys and CUDA graphs: node-level traces, and what disappears inside a graph](l3-nsys-and-cuda-graphs.md): lesson `tr3.l3`, about 30 minutes [estimated]

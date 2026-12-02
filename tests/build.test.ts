@@ -274,7 +274,7 @@ describe('the app build', () => {
       readdirSync(path.join(root, CONTENT, folder))
         .filter((file) => file.endsWith('.json'))
         .map((file) => `${CONTENT}${folder}${file}`)
-    const expected = [`${CONTENT}index.json`, `${CONTENT}lesson-index.json`, `${CONTENT}map.json`, ...compiled('modules/'), ...compiled('lessons/'), ...compiled('cards/')]
+    const expected = [`${CONTENT}index.json`, `${CONTENT}kc-descriptions.json`, `${CONTENT}lesson-index.json`, `${CONTENT}map.json`, ...compiled('modules/'), ...compiled('lessons/'), ...compiled('cards/')]
     const content = Object.entries(app.manifest).filter(([key]) => key.startsWith(CONTENT))
     expect(content.map(([key]) => key).sort()).toEqual(expected.sort())
     expect(content.length).toBeGreaterThanOrEqual(5) // the index, the lesson index, the map, the sample module and lesson, and a card

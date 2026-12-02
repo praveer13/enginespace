@@ -47,6 +47,8 @@
 
 - [Overview](md/tr3/index.md): what the module teaches, and its lessons
 - [A trace is evidence: tracks, spans, correlation ids and flows](md/tr3/l1-a-trace-is-evidence.md): lesson `tr3.l1`, about 35 minutes [estimated]
+- [Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto](md/tr3/l2-capturing-vllm-at-v0-33-0.md): lesson `tr3.l2`, about 20 minutes [estimated]
+- [nsys and CUDA graphs: node-level traces, and what disappears inside a graph](md/tr3/l3-nsys-and-cuda-graphs.md): lesson `tr3.l3`, about 30 minutes [estimated]
 
 ### Attention backends as a consumer (`tr4`)
 

@@ -41,6 +41,7 @@ import {
   compiledLessonSchema,
   compiledModuleSchema,
   contentIndexSchema,
+  kcDescriptionsSchema,
   lessonIndexSchema,
   courseMapSchema,
   lessonRoute,
@@ -881,7 +882,6 @@ function buildMap(course: Course, modules: ReadonlyMap<string, ModuleResult>, gr
   const kcs = graph.map((kc) => ({
     id: kc.id,
     module: moduleOfKc(kc.id),
-    description: kc.description,
     requires: kc.requires,
     ...(kc.threshold === true ? { threshold: true } : {}),
     ...(kc.planned === undefined ? {} : { planned: kc.planned }),
@@ -1000,6 +1000,13 @@ function buildOutputs(course: Course, modules: ReadonlyMap<string, ModuleResult>
   if (lessonIndex !== undefined) emit('src/content/generated/lesson-index.json', json(lessonIndex), 'content/course.yaml', BUDGETS.page)
   const courseMap = checked<CourseMap>(courseMapSchema, buildMap(course, modules, sources.kcGraph, out), 'course map', 'content/course.yaml')
   if (courseMap !== undefined) emit('src/content/generated/map.json', json(courseMap), 'content/course.yaml', BUDGETS.map)
+  const kcDescriptions = checked(
+    kcDescriptionsSchema,
+    Object.fromEntries(sources.kcGraph.map((kc) => [kc.id, kc.description])),
+    'kc descriptions',
+    'content/kc/graph.yaml',
+  )
+  if (kcDescriptions !== undefined) emit('src/content/generated/kc-descriptions.json', json(kcDescriptions), 'content/kc/graph.yaml', BUDGETS.page)
   emit('public/llms.txt', llmsText(course, modules))
 
   const claims = [...sources.claims.values()].map((record) => record.claim).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))

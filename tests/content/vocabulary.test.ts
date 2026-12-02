@@ -29,8 +29,13 @@ import { copyOf as shiftCopyOf, partsOf as shiftPartsOf } from '@es/play/shape-s
 import { buildLevel as shiftLevel } from '@es/play/shape-shifter/levels'
 import { SHAPE_SHIFTER } from '@es/play/shape-shifter/entry'
 import type { ShiftLevelId } from '@es/play/shape-shifter/types'
+import { copyOf as huntCopyOf } from '@es/play/gap-hunt/copy'
+import { GAP_HUNT } from '@es/play/gap-hunt/entry'
+import { buildLevel as huntLevel } from '@es/play/gap-hunt/levels'
+import type { HuntLevelId } from '@es/play/gap-hunt/types'
+import { partRows as huntPartsOf } from '@/games/gap-hunt/kit'
 import type { VerifierLevelId } from '@es/play/verifier/types'
-import { TERMS } from '@/copy/terms'
+import { GAP_WORD, TERMS } from '@/copy/terms'
 import { compileContent } from '../../scripts/content/build.ts'
 import { OPENERS } from './openers-table.ts'
 import { repo, todo } from './support.ts'
@@ -77,6 +82,7 @@ const PARTS: Record<string, { at: (level: string) => string; waiting?: string }>
   verifier: { at: (level) => samplerPartsOf(level as VerifierLevelId).map((part) => `${part.name} ${part.sentence} ${part.engine ?? ''}`).join(' ') },
   'broken-bench': { at: (level) => benchPartsOf(level as BenchLevelId).map((part) => `${part.name} ${part.sentence}`).join(' ') },
   'shape-shifter': { at: (level) => shiftPartsOf(level as ShiftLevelId).map((part) => `${part.name} ${part.sentence} ${part.engine ?? ''}`).join(' ') },
+  'gap-hunt': { at: (level) => huntPartsOf(level as HuntLevelId).map((part) => `${part.name} ${part.sentence}`).join(' ') },
 }
 
 /** The words of a level that the learner reads before and during a run: its goal line, its prompt and the question it asks first. */
@@ -111,6 +117,11 @@ const LEVEL_WORDS: Record<string, (level: string) => string> = {
   'shape-shifter': (level) => {
     const copy = shiftCopyOf(shiftLevel(level, SHAPE_SHIFTER.levels.find((one) => one.id === level)?.practiceSeed ?? 0))
     return [copy.goal.aim, copy.goal.controls, copy.goal.beat, copy.prompt, copy.predict.ask].join(' ')
+  },
+  'gap-hunt': (level) => {
+    const id = level as HuntLevelId
+    const copy = huntCopyOf(huntLevel(id, GAP_HUNT.levels.find((one) => one.id === id)?.practiceSeed ?? 0), GAP_WORD)
+    return [copy.goal.aim, copy.goal.controls, copy.goal.beat, copy.prompt, copy.predict?.ask ?? ''].join(' ')
   },
 }
 
