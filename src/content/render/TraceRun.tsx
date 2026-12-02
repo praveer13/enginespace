@@ -27,7 +27,7 @@ export function TraceRun({ block, scope, rev, bare = false }: TraceRunProps) {
       {bare ? null : (
         <p className="es-run__head">
           <span className="es-run__kind">Trace</span>
-          <span className="es-run__title">Mark the tape</span>
+          <span className="es-run__title">Mark the trace</span>
           <span className="es-run__game">{synthetic ? 'Synthetic: made by the course’s model' : 'A captured trace'}</span>
         </p>
       )}

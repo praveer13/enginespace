@@ -763,7 +763,7 @@ test.describe("a lesson's trace block", () => {
   test('loads the viewer when the learner opens it, by keys, and a check of the marks writes one trace-mark event with the lesson’s rev', async ({ page, requests }) => {
     await serveKeptLesson(page, dist)
     await page.goto(`${ORIGIN}${KEPT_LESSON.route}`)
-    await expect(trace(page).locator('.es-run__title')).toHaveText('Mark the tape')
+    await expect(trace(page).locator('.es-run__title')).toHaveText('Mark the trace')
     // Nothing of the viewer or of the model that makes the tape comes with the lesson.
     await expect(page.locator('[data-trace-view]')).toHaveCount(0)
     expect(requests.filter((request) => /TraceTape|TraceView/.test(request))).toEqual([])

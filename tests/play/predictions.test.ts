@@ -37,6 +37,7 @@ import { repo } from '../content/support.ts'
 import { PREDICTIONS as TR0 } from '../content/tr0-demos.ts'
 import { PREDICTIONS as TR1 } from '../content/tr1-demos.ts'
 import { PREDICTIONS as TR2 } from '../content/tr2-demos.ts'
+import { PREDICTIONS as TR3 } from '../content/tr3-demos.ts'
 import { PREDICTIONS as TR5A } from '../content/tr5a-demos.ts'
 import { PREDICTIONS as TR6 } from '../content/tr6-demos.ts'
 import { PREDICTIONS as TR8 } from '../content/tr8-demos.ts'
@@ -70,7 +71,7 @@ const claims = new Map(
 )
 
 /** The figure that each lesson's own test computes for a prediction, from the numbers of its prompt and the course's own functions. */
-const LESSON_FIGURES: Readonly<Record<string, { readonly unit: string; readonly reference: () => number }>> = { ...TR0, ...TR1, ...TR2, ...TR5A, ...TR8 }
+const LESSON_FIGURES: Readonly<Record<string, { readonly unit: string; readonly reference: () => number }>> = { ...TR0, ...TR1, ...TR2, ...TR3, ...TR5A, ...TR8 }
 
 describe('the table of which run answers which prediction', () => {
   test('has a row for each of the lessons\' predictions and for no other, in the lessons\' own order', () => {
@@ -113,7 +114,7 @@ describe('the table of which run answers which prediction', () => {
     }
     // TR6 and TR8 have no reading: no run of their games answers a prediction, so every prediction of theirs is revealed at commit.
     expect(MODULES_WITH_READINGS).toEqual(['tr0', 'tr1', 'tr2', 'tr5a'])
-    expect(MODULES_WITH_COMMITS).toEqual(['tr0', 'tr1', 'tr2', 'tr5a', 'tr6', 'tr8'])
+    expect(MODULES_WITH_COMMITS).toEqual(['tr0', 'tr1', 'tr2', 'tr3', 'tr5a', 'tr6', 'tr8'])
     expect(predictions.filter(({ lesson }) => /^tr(?:6|8)\./.test(lesson.id)).every(({ plan }) => isAtCommit(plan))).toBe(true)
   })
 
@@ -221,6 +222,7 @@ describe('a prediction revealed at commit (D-067)', () => {
       'tr0.l1.p2', 'tr0.l2.p2', 'tr0.l3.p1', 'tr0.l4.p2', 'tr0.l5.p1',
       'tr1.l2.p2', 'tr1.l2.p1', 'tr1.l4.p2', 'tr1.l5.p3', 'tr1.l5.p2', 'tr1.l7.p2',
       'tr2.l2.p1', 'tr2.l3.p1', 'tr2.l6.p2', 'tr2.l7.p1',
+      'tr3.l1.p1',
       'tr5a.l2.p1', 'tr5a.l3.p2',
       'tr6.l1.p1', 'tr6.l2.p1', 'tr6.l3.p1', 'tr6.l4.p1', 'tr6.l5.p1',
       'tr8.l1.p1', 'tr8.l2.p1', 'tr8.l3.p1', 'tr8.l4.p1',
