@@ -51,6 +51,8 @@ export function keepFocusInBox(root: HTMLElement): () => void {
   }
   const onFocus = (event: FocusEvent) => {
     const target = event.target
+    cancelAnimationFrame(frame)
+    frame = 0
     if (!(target instanceof Element) || target.closest('.es-frame__view, [data-dock-main]') === null) return
     const now = performance.now()
     if (now - pressed < 600) return
@@ -59,8 +61,11 @@ export function keepFocusInBox(root: HTMLElement): () => void {
     if (inMirror && !fromKey) return
     const boxTarget = target.closest('label') ?? target
     bringIntoBox(boxTarget, fromKey, inMirror)
-    cancelAnimationFrame(frame)
-    frame = requestAnimationFrame(() => bringIntoBox(boxTarget, fromKey, inMirror))
+    frame = requestAnimationFrame(() => {
+      frame = 0
+      if (document.activeElement !== target) return
+      bringIntoBox(boxTarget, fromKey, inMirror)
+    })
   }
   root.addEventListener('focusin', onFocus)
   root.addEventListener('pointerdown', onPress, true)
