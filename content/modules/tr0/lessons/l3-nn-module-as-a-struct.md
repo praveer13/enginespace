@@ -123,16 +123,22 @@ id: build-tr0-forward
 
 ## Exit check
 
-Three questions on new tensors. Two ask for the stride of one dimension after a few calls, which may be a transpose, an expand or the reshapes of attention, and one is about a chain of calls on a tensor, asking either whether its last call makes a view, makes a copy or fails, or how many elements the calls move.
+Three questions on new model configurations: one on a checkpoint tensor's rows or element count, one on the strides or attention scores of a decoder layer, and one on rotary positions or the causal mask with a KV cache.
 
 :::item
-family: tr0.strides-of
+family: tr0.module-as-struct
 level: 2
-count: 2
+count: 1
 :::
 
 :::item
-family: tr0.view-or-copy
+family: tr0.decoder-forward
+level: 2
+count: 1
+:::
+
+:::item
+family: tr0.kv-cache-contract
 level: 2
 count: 1
 :::

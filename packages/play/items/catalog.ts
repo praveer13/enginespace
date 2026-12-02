@@ -12,6 +12,16 @@ import type { GenFace } from './types'
 
 export const CATALOG: readonly GenFace[] = [
   {
+    id: 'tr0.decoder-forward',
+    version: 1,
+    title: 'Shapes and strides in a decoder layer',
+    kcs: ['tr0.decoder-forward'],
+    variants: [
+      { id: 'attn-stride', title: 'Stride after an attention transpose', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+      { id: 'score-elements', title: 'Attention score entries in one layer', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
     id: 'tr0.find-the-sync',
     version: 1,
     title: 'The calls that wait for the GPU',
@@ -30,6 +40,26 @@ export const CATALOG: readonly GenFace[] = [
       { id: 'which-program', title: 'The program that covers an element', kcs: ['tr0.triton-program-model', 'tr0.triton-masks'], levels: [0, 1, 2, 3] },
       { id: 'programs', title: 'The programs of a launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
       { id: 'masked', title: 'The lanes of a launch that are masked', kcs: ['tr0.triton-masks'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.kv-cache-contract',
+    version: 1,
+    title: 'Positions and masks with a KV cache',
+    kcs: ['tr0.kv-cache-contract'],
+    variants: [
+      { id: 'rope-pos', title: 'Rotary position with a KV cache', kcs: ['tr0.kv-cache-contract'], levels: [0, 1, 2, 3] },
+      { id: 'mask-cells', title: 'Entries of the causal mask with a KV cache', kcs: ['tr0.kv-cache-contract'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.module-as-struct',
+    version: 1,
+    title: 'Module weights and checkpoint names',
+    kcs: ['tr0.module-as-struct'],
+    variants: [
+      { id: 'proj-rows', title: 'Output rows of a projection weight', kcs: ['tr0.module-as-struct'], levels: [0, 1, 2, 3] },
+      { id: 'state-key', title: 'Elements of a checkpoint tensor', kcs: ['tr0.module-as-struct'], levels: [0, 1, 2, 3] },
     ],
   },
   {
