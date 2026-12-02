@@ -201,9 +201,9 @@ function Span({ node, env }: { node: ProseInline; env: RenderEnv }) {
     case 'tag':
       return <TagChip tag={node.tag} />
     case 'ks': {
-      // A kernelspace lesson links out to kernelspace's site. A KC has no page there, so it is named and not linked.
+      // A kernelspace lesson links out to kernelspace's site by title. A KC has no page or title there, so it is named and not linked.
       const url = kernelspaceUrl(node.ref)
-      const title = env.ksTitles === true ? kernelspaceTitle(node.ref, true) : null
+      const title = env.ksTitles === false ? null : kernelspaceTitle(node.ref, true)
       if (title !== null)
         return (
           <span className="es-ks">

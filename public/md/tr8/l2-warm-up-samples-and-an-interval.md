@@ -90,7 +90,7 @@ One more honest fact about the method. The textbook percentile bootstrap is a li
 
 ## Exit check
 
-This lesson tests three skills: fixing the warm-up by the rule and checking it (`tr8.warmup-rule`), counting what lies beyond a percentile (`tr8.min-n-tail`), and reading the width of a bootstrap interval (`tr8.bootstrap-p99`). The graded `warm` and `sure` levels draw a fresh report each time. Each asks you to name the flaw, or to say that the report is fair, and to write down the p99 that stands with the range you stand behind. The bar for each is all of it right on three fresh seeds [estimated].
+This lesson tests three skills: fixing the warm-up by the rule and checking it, counting what lies beyond a percentile, and reading the width of a bootstrap interval. The graded Warm-up cut and p99 interval levels draw a fresh report each time. Each asks you to name the flaw, or to say that the report is fair, and to write down the p99 that stands with the range you stand behind. The bar for each is all of it right on three fresh seeds [estimated].
 
 > **Play.** The game `broken-bench`, level `warm`, in `graded` mode. It runs in the lesson. Ask the learner to play it before you discuss it: its reference run stays hidden until the debrief.
 

@@ -16,7 +16,7 @@ import { Instrument } from '@/content/render/Instrument'
 import { BuildRowFromCard, InEngineNote } from '@/content/render/KeptCards'
 import { useLevelNames } from '@/content/render/levelNames'
 import type { LedgerReading } from '@/content/render/LessonLedger'
-import { citedClaimIds, claimNumbers, kernelspaceLabel, kernelspaceUrl, labName, pendingLab, plainText, renderEnv, titled, todayIso, type RenderEnv } from '@/content/render/model'
+import { citedClaimIds, claimNumbers, kernelspaceLabel, kernelspaceTitle, kernelspaceUrl, labName, pendingLab, plainText, renderEnv, titled, todayIso, type RenderEnv } from '@/content/render/model'
 import { PredictLoading } from '@/content/render/PredictLoading'
 import { Prose } from '@/content/render/Prose'
 import { Tagged } from '@/content/render/Tagged'
@@ -302,7 +302,8 @@ export function LessonView({ lesson, module, lessons: rows, claims, today, map =
   const wide = useWide()
   // The bar at the foot is the lesson's way on, and it is never hidden. On a short phone the strip's own place in the flow lies under the bar for
   // a stretch of the scroll (and at the top of the page): the bar is drawn over it, and while the strip's button lies under the bar the strip waits
-  // hidden, so a button that is covered is neither seen as half a button nor tabbed to. Once the strip is clear, or stuck at the top, it is back.
+  // hidden, so a button that is covered is neither seen as half a button nor tabbed to — unless the strip already holds focus, in which case it stays
+  // visible so keyboard focus never drops to the page body.
   useEffect(() => {
     if (wide) return
     const settle = () => {
@@ -310,16 +311,23 @@ export function LessonView({ lesson, module, lessons: rows, claims, today, map =
       const strip = document.querySelector<HTMLElement>('.es-lesson__strip')
       const button = strip?.querySelector<HTMLElement>('.es-srail__toggle')
       if (strip === null || strip === undefined || button === null || button === undefined) return
+      if (strip.contains(document.activeElement)) {
+        strip.removeAttribute('data-under-foot')
+        return
+      }
       const bar = foot?.getBoundingClientRect()
       const at = button.getBoundingClientRect()
       strip.toggleAttribute('data-under-foot', bar !== undefined && at.top < bar.bottom && at.bottom > bar.top)
     }
+    const strip = document.querySelector<HTMLElement>('.es-lesson__strip')
     settle()
     window.addEventListener('scroll', settle, { passive: true })
     window.addEventListener('resize', settle)
+    strip?.addEventListener('focusout', settle)
     return () => {
       window.removeEventListener('scroll', settle)
       window.removeEventListener('resize', settle)
+      strip?.removeEventListener('focusout', settle)
     }
   })
   // The dock stands beside Read only once there is a run to show: an empty "Your run appears here" box would narrow the text for nothing.
@@ -593,22 +601,46 @@ function passRule(lesson: CompiledLesson, sections: LessonSections): string {
   return practice ? `${rule} The practice questions in the reading ask the same kinds, and they count.` : rule
 }
 
-/** "Builds on kernelspace T5.L5, T5.L4": the lessons this one builds on, linked out. A kernelspace KC has no page, so it is left out. */
+/** "Builds on “The Production Stack” in kernelspace": the lessons this one builds on, by title and linked out. A kernelspace KC has no page, so it is left out. */
 function BuildsOn({ refs }: { refs: readonly string[] }) {
   const lessons = refs.filter((ref) => !ref.startsWith('ks:') || kernelspaceUrl(ref) !== null)
   if (lessons.length === 0) return null
+  const ks = lessons.filter((ref) => ref.startsWith('ks:'))
+  const mods = lessons.filter((ref) => !ref.startsWith('ks:'))
+  const parts = [
+    ...(ks.length === 0
+      ? []
+      : [
+          <span key="ks">
+            kernelspace{' '}
+            {ks.map((ref, at) => {
+              const url = kernelspaceUrl(ref)
+              const title = kernelspaceTitle(ref, true)
+              const label = title === null ? kernelspaceLabel(ref) : `“${title}”`
+              return (
+                <span key={ref}>
+                  {at > 0 ? ', ' : null}
+                  {url === null ? label : <TextLink href={url}>{label}</TextLink>}
+                </span>
+              )
+            })}
+          </span>,
+        ]),
+    ...mods.map((ref) => (
+      <TextLink key={ref} to={`/m/${ref}`}>
+        {moduleCode(ref)}
+      </TextLink>
+    )),
+  ]
   return (
     <p className="es-lesson__builds">
       Builds on{' '}
-      {lessons.map((ref, at) => {
-        const url = kernelspaceUrl(ref)
-        return (
-          <span key={ref}>
-            {at > 0 ? ', ' : null}
-            {url === null ? <TextLink to={`/m/${ref}`}>{moduleCode(ref)}</TextLink> : <TextLink href={url}>{kernelspaceLabel(ref)}</TextLink>}
-          </span>
-        )
-      })}
+      {parts.map((part, at) => (
+        <span key={at}>
+          {at > 0 ? ', ' : null}
+          {part}
+        </span>
+      ))}
     </p>
   )
 }

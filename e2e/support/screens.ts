@@ -86,10 +86,15 @@ export function wayControls(page: Page): Promise<WayControl[]> {
 export async function wayOnProblems(page: Page, step: Step, required = true): Promise<string[]> {
   const controls = await wayControls(page)
   const problems: string[] = []
-  const header = controls.find((control) => control.where.startsWith('a.es-header__next'))
-  if (header === undefined && required) problems.push('the header has no Continue')
-  // On the lesson the answer points at, the header's Continue says "Continue: this lesson" and not "Start" (pointerOnPage).
   const here = pointerOnPage(step, new URL(page.url()).pathname)
+  const header = controls.find((control) => control.where.startsWith('a.es-header__next'))
+  if (here.here) {
+    if (header !== undefined) problems.push(`the header links the current page to itself (${header.href})`)
+    const badge = await page.locator('header span.es-header__next .es-header__next-label').textContent()
+    if ((badge ?? '').trim() !== here.label) problems.push(`the header says "${(badge ?? '').trim()}", and pointerOnPage says "${here.label}"`)
+  } else if (header === undefined && required) {
+    problems.push('the header has no Continue')
+  }
   for (const control of controls) {
     if (control.href !== step.href) problems.push(`${control.where} "${control.name}" goes to ${control.href}, and nextStep says ${step.href}`)
     // The words of a ContinueLink are the answer's, whole; a phone's header shows the first word alone and keeps the full label as its name.

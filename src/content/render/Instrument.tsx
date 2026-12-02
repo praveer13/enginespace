@@ -125,7 +125,6 @@ export function Instrument({ block, at, blocks, scope, rev, kind, guesses = [], 
     <div className="es-run" id={runAnchor(at)} data-block="game" data-play={`${block.id}/${block.level}`} data-mode={block.mode} data-kind={kind} data-phase={unbuilt ? 'unbuilt' : failed ? 'failed' : started ? 'open' : 'waiting'}>
       {/* Once a level is open the frame names it, its game and its mode: the head stands only for one that waits, and for a graded level. */}
       {started && kind !== 'graded' && !unbuilt && !failed ? null : head}
-      {kind === 'graded' ? <p className="es-run__rule">New numbers are drawn when you start, and there is no undo. The level states its pass rule before the run.</p> : null}
       {above.length === 0 ? null : (
         <Suspense
           fallback={above.map((guess, nth) => (
@@ -172,7 +171,7 @@ export function Instrument({ block, at, blocks, scope, rev, kind, guesses = [], 
           <Button variant="ink" onClick={start}>
             {kind === 'graded' ? `Play the graded run: ${title}` : `Play: ${title}`}
           </Button>
-          <span className="es-run__mode">{block.mode === 'graded' ? 'Graded, on new numbers.' : 'Practice, on the level’s own numbers, with undo.'}</span>
+          <span className="es-run__mode">{block.mode === 'graded' ? 'Graded: new numbers, no undo.' : 'Practice, on the level’s own numbers, with undo.'}</span>
         </p>
       )}
       {revealShown ? null : pairedTicket}

@@ -159,6 +159,12 @@
   gap: var(--es-space-2) var(--es-space-6);
 }
 
+.es-chit__actions .es-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
 /* What the copy did. The line holds its place when empty, so the stub does not move when the word arrives. */
 .es-chit__status {
   display: flex;

@@ -247,7 +247,7 @@ export function DefendView(props: DefendViewProps) {
             <p>
               <Words text={set.context(props.value)} />
             </p>
-            {done === null ? <p data-defend-stake="">{stakeLine(standing, stake, when)}</p> : null}
+            {done === null ? <p data-defend-stake="">{stakeLine(standing, stake, when)}</p> : set.rule === undefined ? null : <p className="es-defend__rule">{set.rule}</p>}
           </div>
           <form ref={formRef} className="es-defend__form" onSubmit={props.onCheck} onKeyDown={onKeyDown} noValidate aria-label={DEFEND_COPY.questionsLabel}>
             <ol className="es-defend__questions" role="list">
@@ -283,9 +283,11 @@ export function DefendView(props: DefendViewProps) {
 /** Before Start: what the questions are about, why, the stake, the file and the attestation. */
 function Before({ set, standing, stake, when, file, onFile, attested, onAttest, onStart, value }: DefendViewProps) {
   const boxId = useId()
+  const reasonId = useId()
   const input = useRef<HTMLInputElement>(null)
   const nothing = file.kind === 'ready' && set.questions(value, 0).length === 0
   const ready = file.kind === 'ready' && !nothing
+  const startReason = !ready && !attested ? DEFEND_COPY.startNeedBoth : !ready ? DEFEND_COPY.startNeedFile : !attested ? DEFEND_COPY.startNeedAttest : null
   return (
     <>
       <p className="es-defend__lead">
@@ -342,10 +344,15 @@ function Before({ set, standing, stake, when, file, onFile, attested, onAttest, 
         <input id={boxId} type="checkbox" className="es-prove__box" checked={attested} onChange={(event) => onAttest(event.target.checked)} />
         <label htmlFor={boxId}>{DEFEND_COPY.attest}</label>
       </div>
-      <div className="es-prove__actions">
-        <PrimaryButton disabled={!attested || !ready} onClick={onStart}>
+      <div className="es-prove__actions es-defend__start">
+        <PrimaryButton disabled={!attested || !ready} aria-describedby={startReason === null ? undefined : reasonId} onClick={onStart}>
           {DEFEND_COPY.start}
         </PrimaryButton>
+        {startReason === null ? null : (
+          <p id={reasonId} className="es-defend__reason">
+            {startReason}
+          </p>
+        )}
       </div>
     </>
   )

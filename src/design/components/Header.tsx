@@ -98,6 +98,8 @@ export interface ContinueTarget {
   label: string
   /** "Start" or "Continue": all that a phone's header has room for. The full label stays the link's name. */
   word: string
+  /** True when the target is the page already open: drawn as text, never a link to itself. */
+  here?: boolean
 }
 
 /**
@@ -106,14 +108,25 @@ export interface ContinueTarget {
  * viewport's one amber fill (`primary`), with its minutes. NextStep draws the same control where a page carries the lesson's parts.
  */
 export function ContinueLink({ target, emphasis = 'outline', minutes, className }: { target: ContinueTarget; emphasis?: 'outline' | 'primary'; minutes?: number; className?: string }) {
-  return (
-    <Link to={target.href} className={clsx('es-header__next', className)} data-way={target.word === 'Start' || target.word === 'Continue' ? 'continue' : 'local'} data-emphasis={emphasis}>
+  const body = (
+    <>
       <span className="es-header__next-label">{target.label}</span>
       {minutes === undefined ? null : <span className="es-header__next-minutes">about {minutes} min</span>}
       <span className="es-header__next-word" aria-hidden="true">
         {target.word}
       </span>
-      <Icon name="arrow" className="es-header__next-arrow" />
+      {target.here ? null : <Icon name="arrow" className="es-header__next-arrow" />}
+    </>
+  )
+  if (target.here)
+    return (
+      <span className={clsx('es-header__next', className)} aria-current="page">
+        {body}
+      </span>
+    )
+  return (
+    <Link to={target.href} className={clsx('es-header__next', className)} data-way={target.word === 'Start' || target.word === 'Continue' ? 'continue' : 'local'} data-emphasis={emphasis}>
+      {body}
     </Link>
   )
 }

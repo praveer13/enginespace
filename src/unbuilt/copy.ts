@@ -27,7 +27,7 @@ export const UNBUILT = {
     lead: 'Read engine traces beside the seeded step-loop world, and hunt for the gaps. A trace without a real capture behind it is labelled synthetic.',
     heading: 'What it will hold',
     holds: [
-      'The pinned traces and the synthetic ones, each with its card.',
+      'The captured engine traces and the synthetic ones, each with its card.',
       'Trace attribution: find the gap, mark the spans and name the cause.',
       'On a phone, the marking is done from a list, and it counts the same.',
     ],

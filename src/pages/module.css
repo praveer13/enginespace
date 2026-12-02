@@ -137,7 +137,20 @@
 @media (max-width: 39.99rem) {
   .es-module__way .es-header__next {
     width: 100%;
+    max-width: 100%;
     justify-content: space-between;
+  }
+
+  .es-module__way .es-header__next-label {
+    min-width: 0;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 24rem) {
+  .es-module__way .es-header__next {
+    flex-wrap: wrap;
+    row-gap: var(--es-space-1);
   }
 }
 

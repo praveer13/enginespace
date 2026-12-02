@@ -54,6 +54,40 @@
   color: var(--es-text-1);
 }
 
+/* Below 400 px, let the level picker's title wrap to a second line instead of clipping it to a few characters. */
+@media (max-width: 24.999rem) {
+  .es-frame .es-level {
+    display: grid;
+    width: 100%;
+  }
+
+  .es-frame .es-level__select,
+  .es-frame .es-level__face {
+    grid-area: 1 / 1;
+  }
+
+  .es-frame .es-level__select {
+    width: 100%;
+    height: 100%;
+  }
+
+  .es-frame .es-level__face {
+    position: relative;
+    inset: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding: 0.25rem 2.25rem 0.25rem var(--es-space-2);
+    font-size: var(--es-size-caption);
+    white-space: normal;
+    line-height: 1.15;
+  }
+
+  .es-frame .es-level__face > .es-level__title {
+    overflow: visible;
+    text-overflow: clip;
+  }
+}
+
 .es-frame__title {
   margin: 0;
   font-family: var(--es-font-heading);

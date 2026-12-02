@@ -19,9 +19,9 @@ export function WorldCard() {
         host call that only starts work on the GPU is not a stage.
       </p>
       <p>
-        <strong>Calibrated against.</strong> The pinned source, stage by stage: the stages were read against their files at their commits when the model was
-        written, and a test checks each citation against the unpacked source when it is given one. Nothing yet against a captured trace: until the owner&apos;s
-        traces arrive, every lifecycle trace the site shows is synthetic. The real engine is the judge.
+        <strong>Calibrated against.</strong> Each engine&apos;s source, stage by stage: the stages were read against their files at their commits when the model was
+        written, and a test checks each citation against the unpacked source when it is given one. Nothing yet against a captured trace: until real engine
+        traces are recorded, every lifecycle trace the site shows is synthetic. The real engine is the judge.
       </p>
     </div>
   )

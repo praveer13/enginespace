@@ -95,6 +95,23 @@ export function useBookmark(route: string, root: HTMLElement | null, test?: stri
       { rootMargin: `0px 0px -${Math.round((1 - READ_ZONE) * 100)}% 0px` },
     )
     for (const heading of headings) observer.observe(heading)
+    // A reader who scrolls straight into a part's body passes its heading in less than DWELL_MS, so the heading observer alone misses a
+    // half-read lesson. Waiting DWELL_MS after scroll settles (only once scrolled off the top, never on an untouched load) records the part in view.
+    let dwell = 0
+    const onScroll = () => {
+      if (dwell !== 0) {
+        window.clearTimeout(dwell)
+        dwell = 0
+      }
+      if (window.scrollY <= 0) return
+      dwell = window.setTimeout(() => {
+        dwell = 0
+        if (window.scrollY <= 0) return
+        const found = current()
+        if (found !== null) keep(found)
+      }, DWELL_MS)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
     // After the action's own handlers have run: a page that redraws in the middle of a click would undo a radio's change before React reads it.
     let pending = 0
     const act = () => {
@@ -109,7 +126,9 @@ export function useBookmark(route: string, root: HTMLElement | null, test?: stri
     return () => {
       observer.disconnect()
       for (const timer of timers.values()) window.clearTimeout(timer)
+      window.clearTimeout(dwell)
       window.clearTimeout(pending)
+      window.removeEventListener('scroll', onScroll)
       root.removeEventListener('click', act)
       root.removeEventListener('change', act)
     }

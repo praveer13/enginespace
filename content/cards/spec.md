@@ -6,7 +6,7 @@ world: spec
 status: draft
 ---
 
-The notional machine behind the rejection sampler game (`verifier`) and the `rejection-sampler` lab: `packages/sim/spec`. It verifies a chain of drafted tokens against the target model's distribution in integers, and it checks with a chi-square test that the output is exact. Its rules follow the speculative-decoding paper and vLLM v0.33.0. The distributions it draws are synthetic. The real engine is authoritative: when it disagrees with this card, the card is wrong.
+The notional machine behind the Rejection sampler game and the Build the rejection sampler lab. It verifies a chain of drafted tokens against the target model's distribution in integers, and it checks with a chi-square test that the output is exact. Its rules follow the speculative-decoding paper and vLLM v0.33.0. The distributions it draws are synthetic. The real engine is authoritative: when it disagrees with this card, the card is wrong.
 
 ## Models
 

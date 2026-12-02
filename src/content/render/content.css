@@ -337,6 +337,22 @@
   white-space: nowrap;
 }
 
+/* At 320 px, a question ticket's title and level mode stack cleanly instead of splitting the title into narrow stubs beside the mode. */
+@media (max-width: 24rem) {
+  .es-c-line .es-sheet-line {
+    flex-wrap: wrap;
+    row-gap: var(--es-space-1);
+  }
+
+  .es-c-line .es-sheet-line__note {
+    flex-basis: 100%;
+    margin-left: 0;
+    padding-left: 4ch;
+    text-align: left;
+    color: var(--es-text-2);
+  }
+}
+
 .es-c-pending__mark {
   width: 1.1em;
   height: 1.1em;
