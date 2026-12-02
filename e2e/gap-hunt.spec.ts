@@ -86,6 +86,7 @@ test.describe('DC-A: nothing moves under the hand', () => {
       test.setTimeout(180_000)
       await page.setViewportSize(viewport)
       await openHunt(page, 'attribute')
+      await page.locator('[data-hunt-diagram]').waitFor()
       const plan = huntPlan('attribute', 0, 0)
       const stage = { view: '.es-frame__view', readout: '.es-frame__readout', legend: '.es-frame__legend', dock: '[data-dock]' }
       const before = await boxesOf(page, stage)
