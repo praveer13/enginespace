@@ -15,6 +15,8 @@ const LOADERS: Readonly<Record<string, () => Promise<Gen>>> = {
   'tr0.find-the-sync': () => import('@es/play/items/families/tr0/find-the-sync').then((family) => family.findTheSync),
   'tr0.grid-cover': () => import('@es/play/items/families/tr0/grid-cover').then((family) => family.gridCover),
   'tr0.kv-cache-contract': () => import('@es/play/items/families/tr0/kv-cache-contract').then((family) => family.kvCacheContract),
+  'tr0.launch-grid': () => import('@es/play/items/families/tr0/launch-grid').then((family) => family.launchGrid),
+  'tr0.merged-projection': () => import('@es/play/items/families/tr0/merged-projection').then((family) => family.mergedProjection),
   'tr0.module-as-struct': () => import('@es/play/items/families/tr0/module-as-struct').then((family) => family.moduleAsStruct),
   'tr0.strides-of': () => import('@es/play/items/families/tr0/strides-of').then((family) => family.stridesOf),
   'tr0.view-or-copy': () => import('@es/play/items/families/tr0/view-or-copy').then((family) => family.viewOrCopy),

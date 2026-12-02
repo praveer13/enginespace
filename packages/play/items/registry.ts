@@ -7,6 +7,8 @@ import { decoderForward } from './families/tr0/decoder-forward'
 import { findTheSync } from './families/tr0/find-the-sync'
 import { gridCover } from './families/tr0/grid-cover'
 import { kvCacheContract } from './families/tr0/kv-cache-contract'
+import { launchGrid } from './families/tr0/launch-grid'
+import { mergedProjection } from './families/tr0/merged-projection'
 import { moduleAsStruct } from './families/tr0/module-as-struct'
 import { stridesOf } from './families/tr0/strides-of'
 import { viewOrCopy } from './families/tr0/view-or-copy'
@@ -52,6 +54,8 @@ export const FAMILIES: readonly Gen[] = [
   findTheSync,
   gridCover,
   kvCacheContract,
+  launchGrid,
+  mergedProjection,
   moduleAsStruct,
   stridesOf,
   viewOrCopy,

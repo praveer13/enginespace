@@ -53,6 +53,26 @@ export const CATALOG: readonly GenFace[] = [
     ],
   },
   {
+    id: 'tr0.launch-grid',
+    version: 1,
+    title: 'Launch grid of a vocabulary kernel',
+    kcs: ['tr0.triton-program-model'],
+    variants: [
+      { id: 'vocab-blocks', title: 'Programs of a token-by-vocabulary launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
+      { id: 'vocab-masked', title: 'Masked lanes of a token-by-vocabulary launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.merged-projection',
+    version: 1,
+    title: 'Merged projections in engine code',
+    kcs: ['tr0.decoder-forward'],
+    variants: [
+      { id: 'qkv-rows', title: 'Output rows of a merged QKV projection', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+      { id: 'gate-up-rows', title: 'Output rows of a merged gate-up projection', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
     id: 'tr0.module-as-struct',
     version: 1,
     title: 'Module weights and checkpoint names',
