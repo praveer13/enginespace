@@ -1,43 +1,85 @@
 import { lazy, Suspense } from 'react'
 import { useParams } from 'react-router'
+import { Sheet } from '@/design/components/Sheet'
 import { TextLink } from '@/design/components/TextLink'
-import { TEST_HOOKS } from '@/scene/test-hook'
-import { syntheticId, syntheticSeed } from '@/trace/ids'
-import { UNBUILT } from '@/unbuilt/copy'
-import { Unbuilt } from '@/unbuilt/Unbuilt'
+import { SPECIMEN_TRACES, syntheticSeed } from '@/trace/ids'
 
-// Serves both /trace-room (the list) and /trace-room/:trace (one trace). The list is W2-T20's. Until it lands, the one tape on show is the
-// specimen at /trace-room/synthetic-<seed>, in the dev server and in test builds (VITE_ES_TEST_HOOKS=1), and nowhere else: a production
-// build keeps the stub it had. Mounting the viewer in production adds 175 B to the front page's first-paint closure, or 141 B with the
-// viewer lazy, because the route then shares the step-loop code with the front page and lists more chunks to preload, and that closure
-// had 145 B under its gate [measured 2026-11-04 by verify:bundle on wave-1 at 92b922f, with and without W1-T09]. Going over the gate is
-// the owner's call (D-023), and W2-T20, which ships the Trace Room, is the task that needs the viewer there. The two constants are fixed
-// when the app is built (MODE is the mode of `vite`, not NODE_ENV, which a test run sets for the build it makes), so a production build
-// holds none of it on this route: no chunk, no preload name, nothing shared. (The viewer is in a production build all the same, as the lazy
-// chunk that the debrief of Back of House's graded map loads once a run is judged, W1-T19; no route's closure reaches it.)
-const SHOW_SPECIMEN = TEST_HOOKS || import.meta.env.MODE === 'development'
-const Specimen = SHOW_SPECIMEN ? lazy(() => import('@/trace/SpecimenPage')) : null
+/*
+ * The Traces page (/trace-room and /trace-room/:trace; W2b-T102).
+ *
+ * Lists the synthetic traces made by the course's step-loop model and opens any `synthetic-<seed>` trace in the viewer.
+ * SpecimenPage is loaded lazily so the route adds no static step-loop or viewer code to the front page's first-paint closure.
+ */
+const Specimen = lazy(() => import('@/trace/SpecimenPage'))
 
 export function Component() {
   const { trace: traceId } = useParams()
-  const seed = SHOW_SPECIMEN ? syntheticSeed(traceId) : null
-  if (Specimen !== null && traceId !== undefined && seed !== null) {
+  const seed = syntheticSeed(traceId)
+
+  if (traceId !== undefined && seed !== null) {
     return (
       <div className="flex flex-col gap-6">
-        <h1>Traces</h1>
+        <div className="flex flex-col gap-2">
+          <h1>Traces</h1>
+          <p className="text-text-2">
+            <TextLink to="/trace-room">All traces</TextLink> · Practice only: made by the course&apos;s model, not a capture from a real engine.
+          </p>
+        </div>
         <Suspense fallback={<p>Loading the trace.</p>}>
           <Specimen id={traceId} seed={seed} />
         </Suspense>
       </div>
     )
   }
+
+  if (traceId !== undefined) {
+    return (
+      <div className="flex flex-col gap-6">
+        <h1>Traces</h1>
+        <Sheet as="section" width="full" hole={false} title="No trace with that id">
+          <p>Trace id: {traceId}</p>
+          <p>
+            This page opens synthetic traces from the course&apos;s model. Return to <TextLink to="/trace-room">Traces</TextLink> to pick one, or practice finding gaps in{' '}
+            <TextLink to="/play/gap-hunt">Trace attribution</TextLink>.
+          </p>
+        </Sheet>
+      </div>
+    )
+  }
+
   return (
-    <Unbuilt {...UNBUILT.traceRoom} facts={traceId ? [`Trace id: ${traceId}`] : []}>
-      {SHOW_SPECIMEN ? (
-        <p>
-          A specimen trace is on show: <TextLink to={`/trace-room/${syntheticId(7)}`}>a synthetic run, seed 7</TextLink>.
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
+        <h1>Traces</h1>
+        <p className="max-w-prose text-text-1">
+          Inspect step-by-step timelines of CPU calls, GPU kernels, copies, and waits. Open any trace below to zoom, move across time, and mark gaps on the lanes or in list mode.
         </p>
-      ) : null}
-    </Unbuilt>
+        <p className="max-w-prose text-text-2">
+          Traces captured from a real engine are not recorded yet. Every trace on this page is made by the course&apos;s model, and is practice only.
+        </p>
+      </div>
+
+      <section aria-labelledby="traces-list-heading" className="flex flex-col gap-4">
+        <h2 id="traces-list-heading">Synthetic traces</h2>
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 list-none p-0 m-0">
+          {SPECIMEN_TRACES.map((entry) => (
+            <li key={entry.id}>
+              <Sheet as="article" width="full" hole={false} title={entry.title} titleAs="h3" foot={['synthetic', 'practice']}>
+                <p className="text-text-2">{entry.summary}</p>
+                <p>
+                  <TextLink to={`/trace-room/${entry.id}`}>Open trace</TextLink>
+                </p>
+              </Sheet>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <nav aria-label="Related pages" className="flex flex-wrap gap-4 text-text-2">
+        <TextLink to="/play/gap-hunt">Play Trace attribution</TextLink>
+        <TextLink to="/play">All games</TextLink>
+        <TextLink to="/m/tr3">TR3: Profiling and traces</TextLink>
+      </nav>
+    </div>
   )
 }

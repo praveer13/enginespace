@@ -70,15 +70,13 @@ const documentOf = (url: string): Written => {
   return page
 }
 
-/** The pages with a route of their own, with their copy. */
-const PAGES = [
-  ['/trace-room', UNBUILT.traceRoom],
-] as const
+/** The pages with a route of their own that are still unpublished (empty now that /trace-room shipped in W2b-T102). */
+const PAGES: readonly (readonly [string, (typeof UNBUILT)[keyof typeof UNBUILT]])[] = []
 
 /** The tracker task that builds each page. It is the tracker's, and no page shows it. */
-const BUILT_BY: Readonly<Record<string, string>> = { '/trace-room': 'W2-T20' }
+const BUILT_BY: Readonly<Record<string, string>> = {}
 
-describe.each(PAGES)('%s, which is not built yet', (url, copy) => {
+if (PAGES.length > 0) describe.each(PAGES)('%s, which is not built yet', (url, copy) => {
   test('has one heading, a lead, the list of what it will hold, and the red line that says it is not built', async () => {
     const html = mainOf(await render(url))
     expect(headingsIn(html, 1)).toEqual([copy.title])
