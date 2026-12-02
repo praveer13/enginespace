@@ -22,6 +22,8 @@ const LESSON_FILES = [
   'content/modules/tr3/lessons/l2-capturing-vllm-at-v0-33-0.md',
   'content/modules/tr3/lessons/l3-nsys-and-cuda-graphs.md',
   'content/modules/tr3/lessons/l4-attribution.md',
+  'content/modules/tr3/lessons/l5-floors-and-flat-curves.md',
+  'content/modules/tr3/lessons/l6-sglang-profiler-and-step-labels.md',
 ] as const
 const MODULE_FILE = 'content/modules/tr3/module.md'
 const CLAIMS_FILE = 'content/claims/tr3.yaml'
@@ -31,37 +33,9 @@ const lesson1 = read(LESSON_FILES[0])
 const lesson2 = read(LESSON_FILES[1])
 const lesson3 = read(LESSON_FILES[2])
 const lesson4 = read(LESSON_FILES[3])
+const lesson5 = read(LESSON_FILES[4])
+const lesson6 = read(LESSON_FILES[5])
 const moduleText = read(MODULE_FILE)
-
-const TO_COME_KCS = [
-  'tr3.step-floor',
-  'tr3.flat-curve',
-] as const
-
-const TO_COME_CLAIMS = [
-  'vllm.mrv2.temperature-early-return',
-  'vllm.mrv2.gumbel-sample-grid',
-  'vllm.mrv2.gumbel-sample-local',
-  'vllm.mrv2.slot-mapping-grid',
-  'vllm.mrv2.slot-mapping-pad',
-  'vllm.mrv2.pos-seq-lens-pad',
-  'vllm.mrv2.prepare-prefill-skip',
-  'sglang.profiling.dir-default',
-  'sglang.profiling.num-steps',
-  'sglang.profiling.start-step',
-  'sglang.profiling.step-range',
-  'sglang.profiling.detailed-annotations',
-  'sglang.profiling.step-marker-track',
-  'sglang.profiling.step-label-base',
-  'sglang.profiling.step-label-phases',
-  'sglang.profiling.step-label-extend',
-  'sglang.profiling.step-label-mixed',
-  'sglang.profiling.step-label-sums',
-  'sglang.profiling.labels-graph-identical',
-  'sglang.profiling.auto-stop',
-  'sglang.profiling.trace-names',
-  'sglang.profiling.capture-range',
-] as const
 
 describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
   test('the step 5 window and first launch call numbers match specimenTrace(7)', () => {
@@ -116,6 +90,18 @@ describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
     expect(lesson4).toContain('a CPU gap is the bubble of TR2 as a trace shows it.')
     expect(lesson4).toContain('level: attribute\nmode: graded')
   })
+
+  test('lesson 5 derives Qwen3-0.6B byte floor, addresses 300 µs folklore, and links Nsight Compute pointer', () => {
+    expect(lesson5).toContain('1,191,968,768')
+    expect(lesson5).toContain('300 µs')
+    expect(lesson5).toContain('Use Nsight Compute to Analyze a Single Kernel')
+    expect(lesson5).toContain('Kernels KN1')
+  })
+
+  test('lesson 6 compares vLLM and SGLang labels and points to Prove mode', () => {
+    expect(lesson6).toContain('step[DECODE bs=64')
+    expect(lesson6).toContain('Prove')
+  })
 })
 
 describe('TR3 module page: synthetic first screen, WAIT lines, prerequisites and Start', () => {
@@ -163,14 +149,12 @@ moduleKit({
     'Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto',
     'nsys and CUDA graphs: node-level traces, and what disappears inside a graph',
     'Attribution: every nanosecond in one category, and the cause of a gap',
+    'Floors and flat curves: a step cannot beat its bytes',
+    "SGLang's profiler and its step labels: the same workload in two engines",
   ],
   labs: [{ id: 'tr3.profile', lane: 'F', stages: ['s1', 's2', 's3', 's4', 's5'] }],
   announces: 'It runs on a GPU, outside the browser, and is not published yet',
   demosFile: 'tests/content/tr3-demos.ts',
   modelTables: MODEL_TABLES,
   allowSyntheticTraces: true,
-  toCome: {
-    kcs: TO_COME_KCS,
-    claims: TO_COME_CLAIMS,
-  },
 })

@@ -83,4 +83,28 @@ export const COMMITS: Readonly<Record<string, Commit>> = {
     tag: 'derived',
     truth: () => 25,
   },
+  'tr3.l5.p1': {
+    says: ['1,191,968,768', '1,008', 'RTX 4090'],
+    working: [
+      'A batch-one decode step cannot beat the time to read all weight matrices once at datasheet memory bandwidth.',
+      `${figure(1191968768)} bytes ÷ (${figure(1008)} × 10^9 bytes/s) = ${figure(1.1825)} ms, or about ${figure(1.18)} ms.`,
+    ],
+    sources: [
+      { claim: 'hw.rtx4090.mem-bw', text: 'NVIDIA Ada GPU Architecture whitepaper, V2.02, Appendix A, Table 2, RTX 4090 column' },
+    ],
+    tag: 'derived',
+    truth: () => 1_191_968_768 / (1_008 * 1e6),
+  },
+  'tr3.l6.p1': {
+    says: ['step[DECODE bs=64', 'how many sequences'],
+    working: [
+      'In SGLang\'s detailed step label, `bs=64` (and `g_sq=64` for decode) gives the number of sequences decoded in that step.',
+      `So this step decoded ${figure(64)} sequences.`,
+    ],
+    sources: [
+      { claim: 'sglang.profiling.step-label-decode', text: 'SGLang 297e54fd (v0.5.23), docs/docs/developer_guide/benchmark_and_profiling.mdx' },
+    ],
+    tag: 'measured',
+    truth: () => 64,
+  },
 }

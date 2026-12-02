@@ -139,4 +139,14 @@ export const PREDICTIONS: Readonly<Record<string, NumericPrediction>> = {
     unit: 'µs',
     reference: () => 25,
   },
+  'tr3.l5.p1': {
+    kind: 'numeric',
+    unit: 'ms',
+    reference: () => 1_191_968_768 / (1_008 * 1e6),
+  },
+  'tr3.l6.p1': {
+    kind: 'numeric',
+    unit: 'sequences',
+    reference: () => 64,
+  },
 }

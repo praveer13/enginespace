@@ -31,16 +31,18 @@ labs: [tr3.profile]
 
 A step's wall time is an account, and a profiler trace is the ledger that closes it: read tracks and flows, capture a chosen step window, partition every nanosecond into GPU work, CPU gaps and idle time, and name each gap's cause off the launch queue. Every trace in the browser part is made by the course's model of the step loop and labelled synthetic, and the GPU profiling lab is not published yet.
 
-The built lessons build on {{ks:T0.L6}} (reading a profile and its wait bars; here you read timelines instead of stacks), {{ks:T5.L10}} (vLLM and SGLang's serving architecture) and {{ks:T7.L2}} (cutting warm-up by a rule). TR2 is strongly advised, since the module's attribution and lab test TR2's step-loop predictions. TR1 (lessons four to six, the engine's processes) and TR0 (lesson two's syncs and lesson five's NVTX annotation) are advised and not needed: this module gives a stream, a sync and the blocking calls in its own words.
+This module builds on {{ks:T0.L6}} (reading a profile and its wait bars; here you read timelines instead of stacks), {{ks:T5.L10}} (vLLM and SGLang's serving architecture), {{ks:T7.L2}} (cutting warm-up by a rule), {{ks:T4.L3}} (the roofline model) and {{ks:T5.L3}} (prefill vs decode). TR2 is strongly advised, since the module's attribution and lab test TR2's step-loop predictions. TR1 (lessons four to six, the engine's processes) and TR0 (lesson two's syncs and lesson five's NVTX annotation) are advised and not needed: this module gives a stream, a sync and the blocking calls in its own words.
 
 ## The browser part
 
-The browser part is planned as six lessons and one game, and none of it needs a GPU. The first four lessons are published now; the remaining two are being written.
+The browser part is six lessons and one game, and none of it needs a GPU.
 
 1. A trace is evidence: tracks, spans, correlation ids and flows.
 2. Capturing vLLM at `v0.33.0`: `--profiler-config`, a chosen step window, Perfetto.
 3. nsys and CUDA graphs: node-level traces, and what disappears inside a graph.
 4. Attribution: every nanosecond in one category, and the cause of a gap.
+5. Floors and flat curves: a step cannot beat its bytes.
+6. SGLang's profiler and its step labels: the same workload in two engines.
 
 TR3's six lessons are six separate subjects: reading a trace, two capture tools, the partition and gap causes, byte floors and flat curves, and a second engine's profiler. So no lesson carries a table of what changed since the one before.
 
