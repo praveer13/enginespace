@@ -162,6 +162,17 @@ describe('the event the block writes', () => {
     for (const forbidden of ['truth', 'solution', 'why', 'ms', 'duration']) expect(text).not.toContain(`"${forbidden}"`)
   })
 
+  test('carries data.lesson when given a lesson id, and omits it for non-lesson scopes', () => {
+    let attempt = startAttempt(bubbleWidth, 2, [9, 10, 11])
+    attempt = answerItem(bubbleWidth, attempt, 0, keyOf(attempt.served[0].item))
+    const inLesson = stampEvent(context, itemDraft(resultOf(attempt, 0), 'tr0.l1'))
+    expect(decodeEvent(JSON.parse(JSON.stringify(inLesson))).ok).toBe(true)
+    expect(inLesson.kind === 'item' ? inLesson.data.lesson : undefined).toBe('tr0.l1')
+    const outside = stampEvent(context, itemDraft(resultOf(attempt, 0), 'today'))
+    expect(decodeEvent(JSON.parse(JSON.stringify(outside))).ok).toBe(true)
+    expect(outside.kind === 'item' ? 'lesson' in outside.data : true).toBe(false)
+  })
+
   test('grades again, from the seed and the answer alone, to what it recorded, and an edit of the score changes nothing', () => {
     for (const family of FAMILIES) {
       let attempt = startAttempt(family, 2, [1, 20, 300])

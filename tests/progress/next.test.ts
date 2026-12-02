@@ -206,6 +206,25 @@ describe('a question set that several lessons ask', () => {
     expect(away.get('tr1.l6')?.state).toBe('not-started')
     expect(away.get('tr1.l3')?.state).toBe('done')
   })
+
+  test('answers that carry data.lesson stay with that lesson even after the bookmark moves to a later lesson that lists the same family', () => {
+    const atLesson = (family: string, lessonId: string, day: number): LedgerEvent => {
+      const base = made('item', `item:gen/${family}/v1`, { day })
+      if (base.kind !== 'item') throw new Error('expected item')
+      return { ...base, data: { answer: 1, lesson: lessonId } }
+    }
+    const tr0 = (n: number) => byId(`tr0.l${n}`)
+    const events = [
+      atLesson('tr0.strides-of', 'tr0.l1', 0),
+      atLesson('tr0.find-the-sync', 'tr0.l2', 1),
+      atLesson('tr0.strides-of', 'tr0.l3', 2),
+      atLesson('tr0.grid-cover', 'tr0.l4', 3),
+      atLesson('tr0.find-the-sync', 'tr0.l5', 4),
+    ]
+    const stand = standings(events, index, { route: tr0(5).route, at: isoAt(5) })
+    for (const n of [1, 2, 3, 4, 5]) expect(stand.get(`tr0.l${n}`)?.state, `tr0.l${n}`).toBe('started')
+    expect(lastTime(events, map.lessons, undefined, { route: tr0(5).route, at: isoAt(5) })).toBe('Last time: you passed 1 question in TR0 lesson 5.')
+  })
 })
 
 describe('when a Test is passed', () => {

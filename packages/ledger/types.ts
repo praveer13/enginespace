@@ -146,9 +146,11 @@ export interface PredictData {
   unit?: string
 }
 
-/** `item:gen/<family>/<variant>`: the learner's answer. The key is computed at grade time and stored nowhere (A§1 I3). */
+/** `item:gen/<family>/<variant>`: the learner's answer, and optionally the lesson it was answered in. The key is computed at grade time and stored nowhere (A§1 I3). */
 export interface ItemData {
   answer: Json
+  /** The lesson id (`tr0.l1`, etc.) when answered inside a lesson, so a family shared by several lessons stays with that lesson. */
+  lesson?: string
 }
 
 /** `play:<game>/<level>`: the action log, compressed, and its hash. The seed and `rev` ride on the envelope (A§6.3). */

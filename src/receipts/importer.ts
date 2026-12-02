@@ -19,6 +19,7 @@ import type { Atlas, Banks, Outcome, PinTable, PublishedGrader, RuleResult, Stag
 import type { KeepInput, KeepResult } from '@/evidence/engine'
 import { ATLAS } from './atlas'
 import { challengeBook } from './book'
+import { verdictForReceipt } from './credit'
 import { BANKS, STAGE_DECLARATIONS } from './declared'
 import { PUBLISHED_GRADERS } from './graders'
 import { hasEventFor, receiptDraft, receiptRecord } from './keep'
@@ -99,5 +100,13 @@ export async function importReceipt(file: File, env: ImportEnv): Promise<ImportR
     return { step: 'failed', file: facts, rules: outcome.rules, message: messageOf(error) }
   }
   if (!kept.ok) return { step: 'failed', file: facts, rules: outcome.rules, message: kept.detail }
-  return { step: 'kept', file: facts, rules: outcome.rules, sha256: outcome.receiptSha256, verdict: outcome.verdict, grader: outcome.receipt.grader.version, recheck }
+  return {
+    step: 'kept',
+    file: facts,
+    rules: outcome.rules,
+    sha256: outcome.receiptSha256,
+    verdict: verdictForReceipt(outcome.receipt, outcome.verdict, env.graders ?? PUBLISHED_GRADERS),
+    grader: outcome.receipt.grader.version,
+    recheck,
+  }
 }

@@ -10,7 +10,7 @@ import type { Draft, LedgerEvent, ReceiptRecord } from '@es/ledger'
 import { ARGMAX_FORMAT, readStoredReport, rulesOnRead, verdictOfStored, verifyBundle } from '@es/verify'
 import type { ArgmaxBank } from '@es/verify'
 import { sha256 } from '../schema/receipt-support'
-import { creditOf, creditReceipts, provenanceOf } from '@/receipts/credit'
+import { creditOf, creditReceipts, provenanceOf, verdictForReceipt } from '@/receipts/credit'
 import { importReceipt } from '@/receipts/importer'
 import type { ImportEnv } from '@/receipts/importer'
 import { receiptDraft, receiptRecord } from '@/receipts/keep'
@@ -145,6 +145,12 @@ describe('a synthetic receipt', () => {
     const outcome = await verifyBundle(fileOf(real.bundle), real.context)
     if (outcome.kind !== 'checked') throw new Error('refused')
     expect(creditOf(receiptRecord(outcome, '2026-11-09T12:00:00.000Z'), {})).toEqual({ ok: true, score: 1, provenance: 'gpu-verified' })
+
+    // Display verdict on /receipts also marks a synthetic receipt as not counted (gpu-unverified), never passed.
+    const synthVerdict = verdictForReceipt(fixture.bundle.receipt, outcome.verdict, [])
+    expect(synthVerdict.provenance).toBe('gpu-unverified')
+    expect(synthVerdict.reasons[0]).toMatch(/synthetic/i)
+    expect(verdictForReceipt(real.bundle.receipt, outcome.verdict, [])).toEqual(outcome.verdict)
   })
 })
 

@@ -9,7 +9,7 @@ import { Sheet } from '@/design/components/Sheet'
 import { Bytes } from './Bytes'
 import type { HeldChallenge } from './challenge'
 import { RECEIPTS, REPORTS } from './copy'
-import { SITE_DATA } from './credit'
+import { SITE_DATA, verdictForReceipt } from './credit'
 import { canDefend } from './defend/registry'
 import { stageOf } from './labs'
 import { gpuLine } from './records'
@@ -463,7 +463,7 @@ function Check({ report, newest, receipt }: { report: VerificationReport; newest
         </p>
       ) : null}
       <RuleList rules={rulesOnRead(receipt, read, SITE_DATA)} label={`How this browser checked the receipt, ${formatWhen(report.at)}`} checks={false} />
-      <VerdictLine verdict={verdictOfStored(receipt, read, SITE_DATA)} grader={receipt.grader.version} />
+      <VerdictLine verdict={verdictForReceipt(receipt, verdictOfStored(receipt, read, SITE_DATA))} grader={receipt.grader.version} />
     </>
   )
   return newest ? (
