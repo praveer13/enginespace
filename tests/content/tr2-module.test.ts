@@ -209,7 +209,7 @@ describe('check 2: every lesson has a prediction, a game or an item, and an exit
       expect(playable).toBeGreaterThan(firstPredict)
     })
 
-    test(`${lesson.id}: an exit check that ends in items or a graded game, and names the KCs it tests`, () => {
+    test(`${lesson.id}: an exit check that ends in items or a graded game, and states its skills without raw KC ids`, () => {
       const exit = exitCheck(lesson.blocks)
       expect(exit).not.toBeNull()
       if (exit === null) return
@@ -218,7 +218,7 @@ describe('check 2: every lesson has a prediction, a game or an item, and an exit
       // The exit check is the end of the lesson: nothing else follows it but the blocks it is made of.
       for (const block of exit.blocks) expect(['item', 'game']).toContain(block.type)
       const named = new Set(exit.prose.flatMap((flow) => flowInlines(flow).flatMap((node) => codeSpans([node]))))
-      for (const kc of lesson.kcs) expect([lesson.id, kc, named.has(kc)]).toEqual([lesson.id, kc, true])
+      for (const kc of lesson.kcs) expect([lesson.id, kc, named.has(kc)]).toEqual([lesson.id, kc, false])
     })
   }
 })

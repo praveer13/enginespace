@@ -523,8 +523,14 @@ p.es-glab-stage__name {
 .es-glab-links li {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: var(--es-space-1) var(--es-space-2);
+}
+
+.es-glab-links .es-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
 }
 
 .es-glab-edit code {

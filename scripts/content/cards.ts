@@ -248,7 +248,7 @@ export function compileCard(file: string, source: string, claims: ReadonlySet<st
   const byName = new Map<string, ProseFlow[]>()
   for (const chunk of chunks) {
     const ctx: ProseContext = { file, claims, cited, outline: { depth: chunk.name === null ? 1 : 2 }, words: { count: 0 }, out }
-    const flows = compileProse(chunk.md, chunk.firstLine, ctx)
+    const flows = compileProse(chunk.md.replace(DESIGN_CITE, ''), chunk.firstLine, ctx)
     if (flows.some((flow) => flow.type === 'heading' && flow.depth === 2)) {
       out.push(problem('content', 'error', 'bad-heading', file, chunk.headingLine, 'a part of a card has headings of ### and deeper: a ## starts the next part'))
     }
@@ -345,10 +345,14 @@ function chunksOf(file: string, parsed: Parsed, out: Diagnostic[]): Chunk[] {
   return splitCard(parsed.segments.filter((segment): segment is ProseSegment => segment.kind === 'prose'))
 }
 
-/** Compiles the words of a chunk and reports a `##` that the words themselves hold. */
+/** Author-side design-document citations in a card's Models rules (checked by `unsourcedRules`, stripped before rendering so learners never read build-log ids). */
+const DESIGN_CITE = /\s*\((?:(?:A§[\d.]+|D-\d{3}|(?:WORLD|GAMES|ASSESSMENT)(?:\.md)? §[\d.]+)(?:,\s*)?)+\)/g
+
+/** Compiles the words of a chunk and reports a `##` that the words themselves hold. Author-only design-doc citations stay in source for `unsourcedRules` and are stripped before rendering. */
 function wordsOf(file: string, chunk: Chunk, claims: ReadonlySet<string>, cited: Set<string>, out: Diagnostic[]): ProseFlow[] {
   const ctx: ProseContext = { file, claims, cited, outline: { depth: chunk.name === null ? 1 : 2 }, words: { count: 0 }, out }
-  const flows = compileProse(chunk.md, chunk.firstLine, ctx)
+  const visible = chunk.md.replace(DESIGN_CITE, '')
+  const flows = compileProse(visible, chunk.firstLine, ctx)
   if (flows.some((flow) => flow.type === 'heading' && flow.depth === 2)) {
     out.push(problem('content', 'error', 'bad-heading', file, chunk.headingLine, 'a part of a card has headings of ### and deeper: a ## starts the next part'))
   }

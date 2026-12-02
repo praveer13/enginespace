@@ -161,18 +161,22 @@ describe('who writes them', () => {
 })
 
 describe('the header\'s Continue on the page it points at', () => {
-  test('a first visit\'s Start says Continue on the first lesson itself, and goes to the same place', () => {
+  test('a first visit\'s Start stays Start on the first lesson itself, and marks it as here so it does not link to itself', () => {
     const here = pointerOnPage(START_POINTER, START_POINTER.href)
-    expect(here.label).toBe('Continue: this lesson')
-    expect(here.word).toBe('Continue')
+    expect(here.label).toBe('Start: this lesson')
+    expect(here.word).toBe('Start')
+    expect(here.here).toBe(true)
     expect(here.href).toBe(START_POINTER.href)
-    expect(pointerOnPage(START_POINTER, `${START_POINTER.href}/`).word).toBe('Continue')
+    expect(pointerOnPage(START_POINTER, `${START_POINTER.href}/`).word).toBe('Start')
+    expect(pointerOnPage(START_POINTER, `${START_POINTER.href}/`).here).toBe(true)
   })
 
-  test('says Start everywhere else, and a pointer that already says Continue is left as it is', () => {
+  test('links everywhere else, marks a bare same-page Continue as here, and leaves a section anchor link alone', () => {
     expect(pointerOnPage(START_POINTER, '/map')).toBe(START_POINTER)
     expect(pointerOnPage(START_POINTER, '/m/tr1')).toBe(START_POINTER)
-    const going = { href: '/m/tr2/l1-x', label: 'Continue: TR2 lesson 1, read why', word: 'Continue' as const }
-    expect(pointerOnPage(going, going.href)).toBe(going)
+    const going = { href: '/m/tr2/l1-x', label: 'Continue: TR2 lesson 1, the run', word: 'Continue' as const }
+    expect(pointerOnPage(going, going.href)).toEqual({ ...going, here: true })
+    const anchored = { href: '/m/tr2/l1-x#read', label: 'Continue: TR2 lesson 1, read why', word: 'Continue' as const }
+    expect(pointerOnPage(anchored, '/m/tr2/l1-x')).toBe(anchored)
   })
 })

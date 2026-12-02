@@ -5,7 +5,7 @@ import { TextLink } from '@/design/components/TextLink'
 import { Sheet } from '@/design/components/Sheet'
 import { useDocumentTitle } from '../load'
 import './content.css'
-import { kernelspaceLabel, kernelspaceUrl, titled } from './model'
+import { kernelspaceLabel, kernelspaceTitle, kernelspaceUrl, titled } from './model'
 
 /*
  * What the module page and the lesson page share (W0-T09): the head of a page, the two columns it lays out in, and the
@@ -78,12 +78,13 @@ export function LinkRow({ children }: { children: ReactNode }) {
   return <span className="es-doc__refs">{children}</span>
 }
 
-/** What a page leans on: another module of this course (`tr1`), or a kernelspace lesson (`ks:T5.L7`) that links out. */
+/** What a page leans on: another module of this course (`tr1`), or a kernelspace lesson (`ks:T5.L7`) by title, linked out. */
 export function RefLink({ to }: { to: string }) {
   if (!to.startsWith('ks:')) return <TextLink to={`/m/${to}`}>{to}</TextLink>
   const url = kernelspaceUrl(to)
-  // The link and its mark stay on one line: a mark alone on the next line reads as a stray.
-  return <span className="es-ks">{url === null ? kernelspaceLabel(to) : <TextLink href={url}>{kernelspaceLabel(to)}</TextLink>}</span>
+  const title = kernelspaceTitle(to, true)
+  const label = title === null ? kernelspaceLabel(to) : `“${title}” in kernelspace`
+  return <span className="es-ks">{url === null ? label : <TextLink href={url}>{label}</TextLink>}</span>
 }
 
 export type NoticeProps =

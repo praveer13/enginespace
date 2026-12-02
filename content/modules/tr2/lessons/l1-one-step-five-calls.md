@@ -28,9 +28,9 @@ mode: practice
 
 ## One thread, one loop
 
-In the level the GPU lane went empty whenever the CPU lane was busy, until async scheduling overlapped the two. This part follows the CPU lane's thread through one step of vLLM v0.33.0: which calls touch the GPU, and which wait for it. {{ks:T5.L7}} taught the same loop without a clock.
+In the level the GPU lane went empty whenever the CPU lane was busy, until async scheduling overlapped them. This part follows the CPU thread through one step of vLLM v0.33.0: which calls touch the GPU, and which wait. {{ks:T5.L7}} taught the same loop without a clock.
 
-{{ks:T0.L6}} told you that vLLM's V0 loop spent visible milliseconds an iteration in Python, and that the V1 rewrite exists because flame graphs showed the plateau. {{claim:loop.kernelspace.scheduler-tax}} V1 set out to fix it, and its guide lists near-zero CPU overhead among its aims. {{claim:vllm.v1.cpu-overhead-goal}} A step still has a CPU part, and the GPU still waits for it unless something hides it.
+{{ks:T0.L6}} showed that vLLM's V0 loop spent visible milliseconds per iteration in Python, prompting the V1 rewrite. {{claim:loop.kernelspace.scheduler-tax}} V1's guide lists near-zero CPU overhead among its aims. {{claim:vllm.v1.cpu-overhead-goal}} A step still has a CPU part, and the GPU still waits unless something hides it.
 
 The engine core is a process whose main thread runs a busy loop. Each turn it polls its input queue until there is work, runs one engine step, and goes round again. {{claim:vllm.engine-core.busy-loop}} Requests reach it on a thread-safe `input_queue` and leave on an `output_queue`. {{claim:vllm.engine-core.queues}} When a step ran no model but requests remain, as when they wait for remote KV, the loop sleeps for a moment so that background threads can progress. {{claim:vllm.step.idle-sleep}}
 
@@ -79,7 +79,7 @@ Read as a rhythm, the CPU makes its calls, the GPU runs one forward, and the CPU
 
 ## The model's six phases
 
-The course's model of this step, in `packages/sim/steploop`, has six phases on two lanes. On the CPU lane it runs `schedule`, then `prepare` and `launch`; on the GPU lane `forward` starts when the launch has ended and the stream is free; back on the CPU lane `sync` returns the sampled ids to the host and `sample` updates the requests from them. The model's `prepare` and `launch` are the work that `execute_model` does before the forward begins, `sync` is the wait for the sampled ids, with their copy, and `sample` is what the engine does with them, the update. It is a model: the notional-machine card at the end of the lesson says what it leaves out, and the real engine is the judge.
+The course's model of this step has six phases on two lanes. On the CPU lane it runs `schedule`, then `prepare` and `launch`; on the GPU lane `forward` starts when the launch has ended and the stream is free; back on the CPU lane `sync` returns the sampled ids to the host and `sample` updates the requests from them. The model's `prepare` and `launch` are the work that `execute_model` does before the forward begins, `sync` is the wait for the sampled ids, with their copy, and `sample` is what the engine does with them, the update. It is a model: the notional-machine card at the end of the lesson says what it leaves out, and the real engine is the judge.
 
 :::figure
 src: figures/tr2/l1-one-step.svg
@@ -157,7 +157,7 @@ id: trace-room-steploop
 
 ## Exit check
 
-This lesson tests two skills: naming the calls of one step in order and saying which lane runs each (`tr2.step-calls`), and saying why the GPU idles between steps (`tr2.bubble`). The questions are three items on fresh seeds, each a step of calls or a step with its times, asking for the order of the calls, the lane that runs one, or the idle time before a step.
+This lesson tests two skills: naming the calls of one step in order and saying which lane runs each, and saying why the GPU idles between steps. The questions are three items on fresh seeds, each a step of calls or a step with its times, asking for the order of the calls, the lane that runs one, or the idle time before a step.
 
 :::item
 family: tr2.step-order

@@ -19,6 +19,7 @@ export const MAP = {
   /** The line of hours, and the one sentence under the legends. */
   hours: { published: 'hours published', planned: 'hours planned in all', browser: 'in the browser', laptop: 'on a laptop', gpu: 'on a GPU', note: { before: 'Module hours are', between: 'and these totals are' }, estimated: 'estimated', derived: 'derived' },
   nothing: 'Nothing is locked. Prerequisites advise.',
+  primer: 'Advised primer before the course start',
   /** What a module needs, in words. */
   needs: { only: { B: 'browser only', L: 'laptop only', F: 'GPU only' }, in: { B: 'in the browser', L: 'on a laptop', F: 'on a GPU' }, then: 'then' },
   /** Where the learner stands in a module, in words. */

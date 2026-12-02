@@ -187,7 +187,8 @@ button.es-lanes__chip:disabled {
 }
 
 .es-lanes__holds[data-empty] {
-  border: 1px dashed var(--es-cat-white-edge);
+  border: 1px dotted var(--es-cat-white-edge);
+  background: var(--es-surface-1);
   color: var(--es-text-2);
   font-family: var(--es-font-body);
   font-weight: 400;

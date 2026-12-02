@@ -413,7 +413,7 @@ test.describe('defend your receipt', () => {
     await expect(part(page).locator('[data-defend-after]')).toHaveAttribute('data-defend-after', 'proved')
     for (const id of ids) await expect(part(page).locator(`[data-question="${id}"]`)).toContainText(`(${keyOf(id)})`)
     await expect(part(page)).toContainText('your run recorded shape')
-    await expect(part(page)).toContainText('A contiguous tensor of shape')
+    await expect(part(page)).toContainText('For a contiguous tensor, each stride is the product')
 
     let proves = (await stored(page)).events.filter((event) => event.kind === 'prove')
     expect(proves).toHaveLength(1)

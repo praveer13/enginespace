@@ -109,7 +109,7 @@ You can read the slip off a log, if the log keeps both times: subtract due from 
 
 ## Exit check
 
-This lesson tests three skills: timing a log from its due times (`tr8.latency-from-due`), telling an open loop from a closed one by what each shows under a stall (`tr8.open-vs-closed`), and finding the wait before the send (`tr8.client-queue`). The graded `due` level draws a fresh report each time. It asks for the flaw, the corrected p99 and the range you stand behind, and the bar is all three right on three fresh seeds [estimated].
+This lesson tests three skills: timing a log from its due times, telling an open loop from a closed one by what each shows under a stall, and finding the wait before the send. The graded From due time level draws a fresh report each time. It asks for the flaw, the corrected p99 and the range you stand behind, and the bar is all three right on three fresh seeds [estimated].
 
 > **Play.** The game `broken-bench`, level `due`, in `graded` mode. It runs in the lesson. Ask the learner to play it before you discuss it: its reference run stays hidden until the debrief.
 

@@ -253,9 +253,9 @@ test.describe('every level can be won by keyboard (practice seed, 2D view)', () 
     await debrief(page)
   })
 
-  test('keys waits behind its card for the owner\'s tables', async ({ page }) => {
+  test('keys waits behind its card for reference dispatch tables', async ({ page }) => {
     await page.goto(`${ORIGIN}/play/loop?level=keys&es-tier=0`)
-    await expect(page.locator('[data-keys-waiting="waiting"]')).toContainText("Waiting for the owner's tables")
+    await expect(page.locator('[data-keys-waiting="waiting"]')).toContainText('Reference dispatch tables not recorded yet')
   })
 })
 
