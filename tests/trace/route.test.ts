@@ -1,8 +1,7 @@
 /*
- * W1-T09: the Trace Room's route keeps the stub it had in a build that is neither the dev server nor a test build, which is how these
- * tests run (bun sets neither VITE_ES_TEST_HOOKS nor Vite's mode). The specimen tape is on show in those two builds only, so that a
- * production build holds no part of the viewer and the front page's first-paint closure does not pay for it (src/pages/TraceRoom.tsx
- * says why). What the specimen page shows is walked in a test build by e2e/trace-view.spec.ts.
+ * W2b-T102: the Trace Room route (/trace-room and /trace-room/:trace) in production.
+ * Lists the synthetic traces made by the course's step-loop model, shows an unknown trace id cleanly with no viewer,
+ * and opens a specimen id lazily (rendering the Suspense fallback in SSR).
  */
 import { describe, expect, test } from 'bun:test'
 import { createElement as h } from 'react'
@@ -13,23 +12,30 @@ import { Component as TraceRoom } from '@/pages/TraceRoom'
 const at = (location: string) =>
   renderToStaticMarkup(h(StaticRouter, { location }, h(Routes, null, h(Route, { path: '/trace-room/:trace', element: h(TraceRoom) }), h(Route, { path: '/trace-room', element: h(TraceRoom) }))))
 
-describe('the Trace Room route outside the dev server and test builds', () => {
-  test('is a stub with one heading, for a specimen’s id as for any other', () => {
-    for (const location of ['/trace-room/synthetic-7', '/trace-room/sample']) {
-      const markup = at(location)
-      expect(markup.match(/<h1/g)?.length).toBe(1)
-      expect(markup).toContain('Not published yet')
-      expect(markup).not.toContain('W2-T20')
-      expect(markup).toContain(`Trace id: ${location.split('/').pop()}`)
-      expect(markup).not.toContain('data-trace-view')
-      expect(markup).not.toContain('specimen tape')
-    }
-  })
-
-  test('says nothing of an id on the list’s address', () => {
+describe('the Trace Room route in production (W2b-T102)', () => {
+  test('lists synthetic traces with one heading and plain waiting copy on /trace-room', () => {
     const markup = at('/trace-room')
-    expect(markup).toContain('Not published yet')
+    expect(markup.match(/<h1/g)?.length).toBe(1)
+    expect(markup).toContain('Synthetic traces')
+    expect(markup).toContain('/trace-room/synthetic-7')
+    expect(markup).toContain('not recorded yet')
     expect(markup).not.toContain('W2-T20')
     expect(markup).not.toContain('Trace id')
+    expect(markup).not.toMatch(/\b(pinned|measured|owner)\b/i)
+  })
+
+  test('shows an unknown trace id with one heading and no viewer', () => {
+    const markup = at('/trace-room/sample')
+    expect(markup.match(/<h1/g)?.length).toBe(1)
+    expect(markup).toContain('Trace id: sample')
+    expect(markup).not.toContain('data-trace-view')
+    expect(markup).not.toContain('W2-T20')
+  })
+
+  test('opens a synthetic specimen id lazily with one heading', () => {
+    const markup = at('/trace-room/synthetic-7')
+    expect(markup.match(/<h1/g)?.length).toBe(1)
+    expect(markup).toContain('All traces')
+    expect(markup).not.toContain('Not published yet')
   })
 })
