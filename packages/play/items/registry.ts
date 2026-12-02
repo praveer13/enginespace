@@ -3,8 +3,11 @@
  * teach a KC that is due, and `verify:items` holds every one of them to its gates. A family is added here, in module order, by the
  * task that builds it; `verify:kc` reads this folder for the families that assess each KC.
  */
+import { decoderForward } from './families/tr0/decoder-forward'
 import { findTheSync } from './families/tr0/find-the-sync'
 import { gridCover } from './families/tr0/grid-cover'
+import { kvCacheContract } from './families/tr0/kv-cache-contract'
+import { moduleAsStruct } from './families/tr0/module-as-struct'
 import { stridesOf } from './families/tr0/strides-of'
 import { viewOrCopy } from './families/tr0/view-or-copy'
 import { requestState } from './families/tr1/request-state'
@@ -45,8 +48,11 @@ import type { Gen } from './types'
 
 /** Every family, in module order and, within a module, in the order of its files (the order in which `verify:items` reads them). */
 export const FAMILIES: readonly Gen[] = [
+  decoderForward,
   findTheSync,
   gridCover,
+  kvCacheContract,
+  moduleAsStruct,
   stridesOf,
   viewOrCopy,
   requestState,

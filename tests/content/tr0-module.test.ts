@@ -478,7 +478,7 @@ describe('the five lessons, together', () => {
 describe('the TR0 module page', () => {
   test('the page says what the Tests of the third and fifth lessons ask, and holds no task id and no KC id', () => {
     const page = read(MODULE_FILE).replace(/^---\n[\s\S]*?\n---\n/, '').replace(/:::[a-z-]+\n[\s\S]*?\n:::/g, '')
-    expect(page).toContain('The Tests of the third and fifth lessons ask about the first and second lessons for now; their own questions are being written.')
+    expect(page).toContain('The Test of the fifth lesson asks about the second and fourth lessons for now; its own questions are being written.')
     const kcs = [...read('tests/fixtures/schema/kc-graph.yaml').matchAll(/^- id: (\S+)/gm)].map((match) => match[1]).filter((id) => id.startsWith('tr0.'))
     expect(kcs.length).toBeGreaterThan(0)
     for (const kc of kcs) expect(page).not.toContain(kc)
