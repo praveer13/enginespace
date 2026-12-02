@@ -54,7 +54,7 @@ describe('the openers table of REDESIGN §2.5', () => {
   test('has a row for each built lesson (32 today): 5 A, 15 B and 12 C, and every built lesson is one of them', () => {
     expect(OPENERS.length).toBe(TOTAL_LESSONS)
     expect(OPENERS.filter((row) => row.opener === 'A').length).toBe(5)
-    expect(OPENERS.filter((row) => row.opener === 'B').length).toBe(16)
+    expect(OPENERS.filter((row) => row.opener === 'B').length).toBe(17)
     expect(OPENERS.filter((row) => row.opener === 'C').length).toBe(14)
     expect([...lessons.keys()].sort()).toEqual(OPENERS.map((row) => row.lesson).sort())
   })

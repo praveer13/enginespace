@@ -222,7 +222,7 @@ describe('a prediction revealed at commit (D-067)', () => {
       'tr0.l1.p2', 'tr0.l2.p2', 'tr0.l3.p1', 'tr0.l4.p2', 'tr0.l5.p1',
       'tr1.l2.p2', 'tr1.l2.p1', 'tr1.l4.p2', 'tr1.l5.p3', 'tr1.l5.p2', 'tr1.l7.p2',
       'tr2.l2.p1', 'tr2.l3.p1', 'tr2.l6.p2', 'tr2.l7.p1',
-      'tr3.l1.p1', 'tr3.l2.p1', 'tr3.l3.p1',
+      'tr3.l1.p1', 'tr3.l2.p1', 'tr3.l3.p1', 'tr3.l4.p1',
       'tr5a.l2.p1', 'tr5a.l3.p2',
       'tr6.l1.p1', 'tr6.l2.p1', 'tr6.l3.p1', 'tr6.l4.p1', 'tr6.l5.p1',
       'tr8.l1.p1', 'tr8.l2.p1', 'tr8.l3.p1', 'tr8.l4.p1',

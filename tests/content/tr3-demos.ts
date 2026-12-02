@@ -134,4 +134,9 @@ export const PREDICTIONS: Readonly<Record<string, NumericPrediction>> = {
     unit: 'kernels',
     reference: () => 28 * 8,
   },
+  'tr3.l4.p1': {
+    kind: 'numeric',
+    unit: 'µs',
+    reference: () => 25,
+  },
 }

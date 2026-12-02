@@ -17,11 +17,12 @@ The built lessons build on kernelspace T0.L6 (reading a profile and its wait bar
 
 ## The browser part
 
-The browser part is planned as six lessons and one game, and none of it needs a GPU. The first three lessons are published now; the remaining three are being written.
+The browser part is planned as six lessons and one game, and none of it needs a GPU. The first four lessons are published now; the remaining two are being written.
 
 1. A trace is evidence: tracks, spans, correlation ids and flows.
 2. Capturing vLLM at `v0.33.0`: `--profiler-config`, a chosen step window, Perfetto.
 3. nsys and CUDA graphs: node-level traces, and what disappears inside a graph.
+4. Attribution: every nanosecond in one category, and the cause of a gap.
 
 TR3's six lessons are six separate subjects: reading a trace, two capture tools, the partition and gap causes, byte floors and flat curves, and a second engine's profiler. So no lesson carries a table of what changed since the one before.
 
@@ -47,3 +48,4 @@ Credit follows the same line. The module is browser-complete when its lessons' T
 - [A trace is evidence: tracks, spans, correlation ids and flows](l1-a-trace-is-evidence.md): lesson `tr3.l1`, about 35 minutes [estimated]
 - [Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto](l2-capturing-vllm-at-v0-33-0.md): lesson `tr3.l2`, about 20 minutes [estimated]
 - [nsys and CUDA graphs: node-level traces, and what disappears inside a graph](l3-nsys-and-cuda-graphs.md): lesson `tr3.l3`, about 30 minutes [estimated]
+- [Attribution: every nanosecond in one category, and the cause of a gap](l4-attribution.md): lesson `tr3.l4`, about 55 minutes [estimated]
