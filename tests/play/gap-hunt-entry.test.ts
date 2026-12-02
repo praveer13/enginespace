@@ -22,7 +22,7 @@ const root = path.resolve(import.meta.dirname, '../..')
 describe("the registry's record of Trace attribution", () => {
   test("is D-063's: the title over its subtitle, the id `gap-hunt`, TR3, and no 3D scene; the roster holds the same", () => {
     expect([GAP_HUNT.id, GAP_HUNT.title]).toEqual(['gap-hunt', 'Trace attribution'])
-    expect(GAP_HUNT.modules).toEqual(['tr3'])
+    expect(GAP_HUNT.modules).toEqual(['tr3', 'capstone'])
     expect(GAP_HUNT.has3d).toBe(false)
     expect(checkEntry(GAP_HUNT)).toEqual([])
     const row = ROSTER.find((entry) => entry.id === 'gap-hunt')
@@ -30,9 +30,9 @@ describe("the registry's record of Trace attribution", () => {
     expect(row?.modules).toContain('tr3')
   })
 
-  test('is not registered: no route grows, and the registry file does not name it', () => {
-    expect(GAMES.get('gap-hunt')).toBeUndefined()
-    expect(readFileSync(path.join(root, 'packages/play/registry.ts'), 'utf8')).not.toContain('GAP_HUNT')
+  test('is registered (W2-T20): the registry holds this record, and the registry file names it', () => {
+    expect(GAMES.get('gap-hunt')).toBe(GAP_HUNT)
+    expect(readFileSync(path.join(root, 'packages/play/registry.ts'), 'utf8')).toContain('GAP_HUNT')
   })
 
   test('lists the four levels built now in the order they teach, with the copy table\'s titles; `gap` and `attribute` are graded and `attribute` is the Prove level', () => {

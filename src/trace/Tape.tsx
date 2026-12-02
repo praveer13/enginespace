@@ -141,7 +141,10 @@ export function Tape({ index, state, dispatch, rail }: TapeProps) {
   })
   useEffect(
     () => () => {
-      if (frame.current !== 0) cancelAnimationFrame(frame.current)
+      if (frame.current !== 0) {
+        cancelAnimationFrame(frame.current)
+        frame.current = 0
+      }
     },
     [],
   )

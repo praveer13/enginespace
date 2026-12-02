@@ -54,6 +54,7 @@ const GAME_MODULES: Readonly<Record<string, () => Promise<GameModule>>> = {
   'broken-bench': () => import('./broken-bench/record'),
   pool: () => import('./pool/record'),
   'shape-shifter': () => import('./shape-shifter/record'),
+  'gap-hunt': () => import('./gap-hunt/record'),
 }
 
 const byGame = <T>(of: (load: () => Promise<GameModule>) => T): Readonly<Record<string, T>> =>

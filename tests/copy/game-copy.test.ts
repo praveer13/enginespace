@@ -56,6 +56,8 @@ const COPIES: Readonly<Record<string, Readonly<Record<string, LevelWords>>>> = {
   'broken-bench': BENCH_COPY,
   // Tensor views' words are made from each level's figures (copy.ts is a function of the level): a graded level is read on a dealt seed.
   'shape-shifter': Object.fromEntries(SHAPE_SHIFTER.levels.map((entry) => [entry.id, copyOf(shiftLevel(entry.id, entry.graded ? 1000 : entry.practiceSeed))])),
+  // So are Trace attribution's, with the form's word from the terms table, as the page passes it.
+  'gap-hunt': Object.fromEntries(GAP_HUNT.levels.map((entry) => [entry.id, huntCopy(huntLevel(entry.id, entry.graded ? 1000 : entry.practiceSeed), GAP_WORD)])),
 }
 
 /**
@@ -150,7 +152,8 @@ describe('every level and stage of the five built games', () => {
       defaults.set(stage === undefined ? level : `${level} · ${stage}`, cells[3])
     }
     const titles = new Map<string, string>()
-    for (const [game, copy] of Object.entries(COPIES)) for (const [id, words] of Object.entries(copy)) if (game !== 'engine-floor' || defaults.has(id)) titles.set(id, words.title)
+    // Trace attribution's titles are TR3's design's (item 6), not the table's, and its `graphs` shares an id with the step loop's level.
+    for (const [game, copy] of Object.entries(COPIES)) for (const [id, words] of Object.entries(copy)) if (game !== 'gap-hunt' && (game !== 'engine-floor' || defaults.has(id))) titles.set(id, words.title)
     for (const [id, level] of Object.entries(FULL_COPY)) for (const [stage, words] of Object.entries(level.stages)) if (defaults.has(`${id} · ${stage}`)) titles.set(`${id} · ${stage}`, words?.title ?? '')
     for (const [key, title] of defaults) expect([key, titles.get(key)]).toEqual([key, REWORDED[key]?.title ?? title])
     // Each rewording replaces the brief's own default, which the table still holds.

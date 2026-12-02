@@ -85,6 +85,11 @@
   flex: none;
 }
 
+/* A keyboard's Tab scrolls a bar's control into view: the margin leaves its whole 44 px box on the screen, not 1 px under the foot. */
+.es-trace__bar :is(button, input, label) {
+  scroll-margin-block: var(--es-space-2);
+}
+
 @media (pointer: coarse) {
   .es-trace__bar .es-button {
     min-height: 2.75rem;

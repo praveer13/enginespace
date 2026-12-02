@@ -15,6 +15,8 @@ import { buildFullLevel } from '@es/play/loop/full/levels'
 import { fullInit, fullReduce } from '@es/play/loop/full/session'
 import type { FullState } from '@es/play/loop/full/types'
 import { POOL } from '@es/play/pool/entry'
+import { GAP_HUNT } from '@es/play/gap-hunt/entry'
+import { ghostActions as huntGhostActions, huntInit, huntLevel, huntReduce } from '@es/play/gap-hunt/session'
 import { SHAPE_SHIFTER } from '@es/play/shape-shifter/entry'
 import { ghostActions, shiftInit, shiftLevel, shiftReduce } from '@es/play/shape-shifter/session'
 import { buildLevel as poolLevel } from '@es/play/pool/levels'
@@ -114,6 +116,14 @@ export function referenceWalks(): Walk[] {
     const states: unknown[] = [shiftInit(level)]
     for (const action of actions) states.push(shiftReduce(states[states.length - 1] as never, action))
     push('shape-shifter', entry.id, entry.practiceSeed, states, actions)
+  }
+  for (const entry of GAP_HUNT.levels) {
+    // The reference's own actions: the guess, its marks, the cause and the submit of each case.
+    const level = huntLevel(entry.id, entry.practiceSeed)
+    const actions = huntGhostActions(level)
+    const states: unknown[] = [huntInit(level)]
+    for (const action of actions) states.push(huntReduce(states[states.length - 1] as never, action))
+    push('gap-hunt', entry.id, entry.practiceSeed, states, actions)
   }
   return walks
 }
