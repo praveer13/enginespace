@@ -93,7 +93,7 @@ export default function AttemptView({ gen, level, variant, entropy, scope, onRes
     setAttempt(next)
     setPhase('revealed')
     // The answer is final the moment it is checked, so it is written then. A ledger that cannot take it says so, and the ticket reads on.
-    evidence.append(itemDraft(resultOf(next, shown))).then(
+    evidence.append(itemDraft(resultOf(next, shown), scope)).then(
       (result) => {
         if (!result.ok) setUnsaved(result.detail)
       },

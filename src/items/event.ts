@@ -7,7 +7,10 @@ import type { ItemResult } from '@es/play/items/attempt'
  * holds the seed and the fingerprint, so grading can run again (packages/play/items/regrade.ts), and it holds no key, no solution
  * and no time (nothing in this course is graded on speed).
  */
-export function itemDraft(result: ItemResult): Draft<'item'> {
+const LESSON_ID = /^(?:tr[0-8][ab]?|capstone)\.l[0-9]+$/
+
+export function itemDraft(result: ItemResult, lesson?: string): Draft<'item'> {
+  const scoped = lesson !== undefined && LESSON_ID.test(lesson)
   return {
     kind: 'item',
     ref: result.ref,
@@ -17,6 +20,6 @@ export function itemDraft(result: ItemResult): Draft<'item'> {
     seed: result.seed,
     ...(result.conf === undefined ? {} : { conf: result.conf }),
     rev: result.rev,
-    data: { answer: result.answer },
+    data: scoped ? { answer: result.answer, lesson } : { answer: result.answer },
   }
 }

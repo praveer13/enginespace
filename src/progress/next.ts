@@ -189,6 +189,10 @@ function listers(event: LedgerEvent, index: LessonIndex): readonly MapLesson[] {
 export function ownersOf(event: LedgerEvent, index: LessonIndex): readonly MapLesson[] {
   const listed = listers(event, index)
   if (listed.length < 2) return listed
+  if (event.kind === 'item' && event.data?.lesson !== undefined) {
+    const exact = listed.find((lesson) => lesson.id === event.data.lesson)
+    if (exact !== undefined) return [exact]
+  }
   const matching = listed.filter((lesson) => lesson.rev === event.rev)
   return matching.length > 0 ? matching : listed
 }
@@ -211,7 +215,7 @@ export function placeEvents(events: readonly LedgerEvent[], index: LessonIndex, 
   let lastSelf = ''
   for (const event of sorted) {
     const owners = ownersOf(event, index)
-    if (owners.length === 1 && event.kind !== 'item') lastSelf = event.at
+    if (owners.length === 1 && (event.kind !== 'item' || event.data?.lesson !== undefined)) lastSelf = event.at
   }
   let here: MapLesson | undefined
   for (const event of sorted) {
