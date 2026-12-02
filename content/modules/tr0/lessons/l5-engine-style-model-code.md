@@ -53,11 +53,13 @@ count: 1
 
 The fourth lesson stepped seven of vLLM's kernels on a CPU. They belong to Model Runner V2 (MRV2), the runner that vLLM uses by default, and they live in five files. Each is read at vLLM's commit `4ba787ec`, and its path is under `vllm/v1/worker/gpu/`. A commit is a pin: the file is read as it stood then, and the engine may have changed since.
 
-- `sample/gumbel.py`, 417 lines [measured]: a temperature kernel, a Gumbel sampling kernel and the hash functions that draw its noise. {{claim:vllm.mrv2.gumbel-lines}}
-- `buffer_utils.py`, 357 lines [measured]: the staged writes of `StagedWriteTensor`, applied by one Triton kernel. {{claim:vllm.mrv2.buffer-utils-lines}} {{claim:vllm.mrv2.staged-write-tensor}}
-- `block_table.py`, 414 lines [measured]: two kernels, one that gathers block tables and one that computes slot mappings. {{claim:vllm.mrv2.block-table-lines}}
-- `input_batch.py`, 759 lines [measured]: seven kernels that prepare and update a step's inputs. {{claim:vllm.mrv2.input-batch-lines}} {{claim:vllm.mrv2.input-batch-kernels}}
-- `spec_decode/rejection_sampler_utils.py`, 1,411 lines [measured]: the six launched Triton kernels of the rejection sampler. {{claim:vllm.mrv2.rejection-sampler-lines}} {{claim:vllm.mrv2.rejection-kernels}}
+| File under `vllm/v1/worker/gpu/` | Lines [measured] | Kernels |
+|---|---|---|
+| `sample/gumbel.py` | 417 {{claim:vllm.mrv2.gumbel-lines}} | A temperature kernel, a Gumbel sampling kernel, and the hash functions that draw its noise. |
+| `buffer_utils.py` | 357 {{claim:vllm.mrv2.buffer-utils-lines}} | The staged writes of `StagedWriteTensor`, applied by one Triton kernel. {{claim:vllm.mrv2.staged-write-tensor}} |
+| `block_table.py` | 414 {{claim:vllm.mrv2.block-table-lines}} | Two kernels, one that gathers block tables and one that computes slot mappings. |
+| `input_batch.py` | 759 {{claim:vllm.mrv2.input-batch-lines}} | Seven kernels that prepare and update a step's inputs. {{claim:vllm.mrv2.input-batch-kernels}} |
+| `spec_decode/rejection_sampler_utils.py` | 1,411 {{claim:vllm.mrv2.rejection-sampler-lines}} | The six launched Triton kernels of the rejection sampler. {{claim:vllm.mrv2.rejection-kernels}} |
 
 The five files hold 18 kernels between them: 2, 1, 2, 7 and 6 [derived]. By their names, none of them is an attention or a matrix multiply. They sample a token, write to the engine's buffers, map a token to its place in the KV cache, prepare a step's inputs and check the tokens of a draft. The last is the verify step of speculative decoding from {{ks:T5.L8}}: a small model drafts tokens and the large one accepts or rejects them, and the rejection sampler decides which. These kernels are the engine's own work on the batch around the model, which is why a reader of the engine meets them.
 
@@ -97,16 +99,22 @@ This is one seam of one engine. The course has not measured what the Rust tree s
 
 ## Exit check
 
-Three questions on new code. Two are about the calls that wait for the GPU, which engine code like this is full of, each asking which line waits or how many times a loop waits, and one is about a launch like the temperature kernel's, asking which program covers an element, how many programs the grid holds or how many lanes are masked.
+Three questions on new engine code: one on the output rows of a merged QKV or gate-up projection, one on the programs or masked lanes of a two-axis vocabulary kernel launch, and one on finding a hidden GPU sync in a loop.
 
 :::item
-family: tr0.find-the-sync
-level: 1
-count: 2
+family: tr0.merged-projection
+level: 2
+count: 1
 :::
 
 :::item
-family: tr0.grid-cover
+family: tr0.launch-grid
+level: 2
+count: 1
+:::
+
+:::item
+family: tr0.find-the-sync
 level: 1
 count: 1
 :::

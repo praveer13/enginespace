@@ -42,11 +42,13 @@ The merged output has to be cut back into three tensors. Slicing one dimension o
 
 The fourth lesson stepped seven of vLLM's kernels on a CPU. They belong to Model Runner V2 (MRV2), the runner that vLLM uses by default, and they live in five files. Each is read at vLLM's commit `4ba787ec`, and its path is under `vllm/v1/worker/gpu/`. A commit is a pin: the file is read as it stood then, and the engine may have changed since.
 
-- `sample/gumbel.py`, 417 lines [measured]: a temperature kernel, a Gumbel sampling kernel and the hash functions that draw its noise. **417 lines** [measured]
-- `buffer_utils.py`, 357 lines [measured]: the staged writes of `StagedWriteTensor`, applied by one Triton kernel. **357 lines** [measured] **135** [measured]
-- `block_table.py`, 414 lines [measured]: two kernels, one that gathers block tables and one that computes slot mappings. **414 lines** [measured]
-- `input_batch.py`, 759 lines [measured]: seven kernels that prepare and update a step's inputs. **759 lines** [measured] **7 kernels** [measured]
-- `spec_decode/rejection_sampler_utils.py`, 1,411 lines [measured]: the six launched Triton kernels of the rejection sampler. **1411 lines** [measured] **six launched kernels** [measured]
+| File under `vllm/v1/worker/gpu/` | Lines [measured] | Kernels |
+|---|---|---|
+| `sample/gumbel.py` | 417 **417 lines** [measured] | A temperature kernel, a Gumbel sampling kernel, and the hash functions that draw its noise. |
+| `buffer_utils.py` | 357 **357 lines** [measured] | The staged writes of `StagedWriteTensor`, applied by one Triton kernel. **135** [measured] |
+| `block_table.py` | 414 **414 lines** [measured] | Two kernels, one that gathers block tables and one that computes slot mappings. |
+| `input_batch.py` | 759 **759 lines** [measured] | Seven kernels that prepare and update a step's inputs. **7 kernels** [measured] |
+| `spec_decode/rejection_sampler_utils.py` | 1,411 **1411 lines** [measured] | The six launched Triton kernels of the rejection sampler. **six launched kernels** [measured] |
 
 The five files hold 18 kernels between them: 2, 1, 2, 7 and 6 [derived]. By their names, none of them is an attention or a matrix multiply. They sample a token, write to the engine's buffers, map a token to its place in the KV cache, prepare a step's inputs and check the tokens of a draft. The last is the verify step of speculative decoding from kernelspace T5.L8: a small model drafts tokens and the large one accepts or rejects them, and the rejection sampler decides which. These kernels are the engine's own work on the batch around the model, which is why a reader of the engine meets them.
 
@@ -82,11 +84,13 @@ This is one seam of one engine. The course has not measured what the Rust tree s
 
 ## Exit check
 
-Three questions on new code. Two are about the calls that wait for the GPU, which engine code like this is full of, each asking which line waits or how many times a loop waits, and one is about a launch like the temperature kernel's, asking which program covers an element, how many programs the grid holds or how many lanes are masked.
+Three questions on new engine code: one on the output rows of a merged QKV or gate-up projection, one on the programs or masked lanes of a two-axis vocabulary kernel launch, and one on finding a hidden GPU sync in a loop.
 
-> **Test.** Items from the generator family `tr0.find-the-sync`, level `1`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.merged-projection`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
-> **Test.** Items from the generator family `tr0.grid-cover`, level `1`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.launch-grid`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+
+> **Test.** Items from the generator family `tr0.find-the-sync`, level `1`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
 ## Claims cited
 
