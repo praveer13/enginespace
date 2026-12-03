@@ -53,13 +53,13 @@ count: 1
 
 The fourth lesson stepped seven of vLLM's kernels on a CPU. They belong to Model Runner V2 (MRV2), the runner that vLLM uses by default, and they live in five files. Each is read at vLLM's commit `4ba787ec`, and its path is under `vllm/v1/worker/gpu/`. A commit is a pin: the file is read as it stood then, and the engine may have changed since.
 
-| File under `vllm/v1/worker/gpu/` | Lines [measured] | Kernels |
+| File under `vllm/v1/worker/gpu/` | Lines | Kernels |
 |---|---|---|
-| `sample/gumbel.py` | 417 {{claim:vllm.mrv2.gumbel-lines}} | A temperature kernel, a Gumbel sampling kernel, and the hash functions that draw its noise. |
-| `buffer_utils.py` | 357 {{claim:vllm.mrv2.buffer-utils-lines}} | The staged writes of `StagedWriteTensor`, applied by one Triton kernel. {{claim:vllm.mrv2.staged-write-tensor}} |
-| `block_table.py` | 414 {{claim:vllm.mrv2.block-table-lines}} | Two kernels, one that gathers block tables and one that computes slot mappings. |
-| `input_batch.py` | 759 {{claim:vllm.mrv2.input-batch-lines}} | Seven kernels that prepare and update a step's inputs. {{claim:vllm.mrv2.input-batch-kernels}} |
-| `spec_decode/rejection_sampler_utils.py` | 1,411 {{claim:vllm.mrv2.rejection-sampler-lines}} | The six launched Triton kernels of the rejection sampler. {{claim:vllm.mrv2.rejection-kernels}} |
+| `sample/gumbel.py` | {{claim:vllm.mrv2.gumbel-lines}} | A temperature kernel, a Gumbel sampling kernel, and the hash functions that draw its noise. |
+| `buffer_utils.py` | {{claim:vllm.mrv2.buffer-utils-lines}} | The staged writes of `StagedWriteTensor`, applied by one Triton kernel. {{claim:vllm.mrv2.staged-write-tensor}} |
+| `block_table.py` | {{claim:vllm.mrv2.block-table-lines}} | Two kernels, one that gathers block tables and one that computes slot mappings. |
+| `input_batch.py` | {{claim:vllm.mrv2.input-batch-lines}} | Seven kernels that prepare and update a step's inputs. {{claim:vllm.mrv2.input-batch-kernels}} |
+| `spec_decode/rejection_sampler_utils.py` | {{claim:vllm.mrv2.rejection-sampler-lines}} | The six launched Triton kernels of the rejection sampler. {{claim:vllm.mrv2.rejection-kernels}} |
 
 The five files hold 18 kernels between them: 2, 1, 2, 7 and 6 [derived]. By their names, none of them is an attention or a matrix multiply. They sample a token, write to the engine's buffers, map a token to its place in the KV cache, prepare a step's inputs and check the tokens of a draft. The last is the verify step of speculative decoding from {{ks:T5.L8}}: a small model drafts tokens and the large one accepts or rejects them, and the rejection sampler decides which. These kernels are the engine's own work on the batch around the model, which is why a reader of the engine meets them.
 

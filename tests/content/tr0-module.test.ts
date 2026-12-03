@@ -426,7 +426,7 @@ describe("TR0 lesson 5: the engine's code is read at its pin, and the arithmetic
     for (const [file, claim] of rows) {
       const line = lesson5.split('\n').find((candidate) => candidate.startsWith(`| \`${file}\` | `)) ?? ''
       const length = Number(claimValue(claim))
-      expect([file, line.startsWith(`| \`${file}\` | ${length.toLocaleString('en-US')} {{claim:${claim}}} | `)]).toEqual([file, true])
+      expect([file, length > 0, line.startsWith(`| \`${file}\` | {{claim:${claim}}} | `)]).toEqual([file, true, true])
       expect([file, lesson5.includes(`{{claim:${claim}}}`)]).toEqual([file, true])
     }
     // 2 + 1 + 2 + 7 + 6: the kernels of each file, as the claims count them, and the seven that ran and the eleven that did not.

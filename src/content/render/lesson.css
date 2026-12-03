@@ -666,6 +666,12 @@
   min-height: clamp(30rem, 100svh - 6rem, 52rem);
 }
 
+@media (max-width: 63.999rem) {
+  .es-run__loading {
+    min-height: 76rem;
+  }
+}
+
 /* ---------------------------------------------------------------------------------------------- a trace */
 
 /* A trace block is a run in the same frame (W2-T42): the same head, the same dashed place where it waits, and the tape under it. */

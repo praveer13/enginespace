@@ -159,16 +159,26 @@ function useKeepPlace(root: HTMLElement | null) {
       user = true
     }
     const id = decodeURIComponent(window.location.hash.slice(1))
+    const pin = () => {
+      if (user || id === '') return
+      document.getElementById(id)?.scrollIntoView({ block: 'start' })
+    }
     let tries = 0
     const go = () => {
       if (user || id === '') return
-      document.getElementById(id)?.scrollIntoView({ block: 'start' })
+      pin()
       tries += 1
       if (tries < 8) timer = window.setTimeout(go, 250)
     }
     go()
+    const bodyWatch = id !== '' && typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pin) : null
+    bodyWatch?.observe(root)
     const stops = ['wheel', 'touchstart', 'keydown', 'pointerdown'] as const
-    for (const name of stops) window.addEventListener(name, stop, { passive: true, once: true })
+    const stopAll = () => {
+      stop()
+      bodyWatch?.disconnect()
+    }
+    for (const name of stops) window.addEventListener(name, stopAll, { passive: true, once: true })
 
     // The heading nearest the top of the screen, kept as the reader scrolls, for a change of width to put back.
     let top: Element | null = null
@@ -198,8 +208,9 @@ function useKeepPlace(root: HTMLElement | null) {
     window.addEventListener('resize', resize)
     return () => {
       window.clearTimeout(timer)
+      bodyWatch?.disconnect()
       if (frame !== 0) window.cancelAnimationFrame(frame)
-      for (const name of stops) window.removeEventListener(name, stop)
+      for (const name of stops) window.removeEventListener(name, stopAll)
       window.removeEventListener('scroll', scroll)
       window.removeEventListener('resize', resize)
     }
