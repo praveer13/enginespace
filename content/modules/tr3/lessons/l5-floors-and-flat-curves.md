@@ -29,12 +29,12 @@ answer:
 Every number in that floor comes from the model configuration and the hardware datasheet:
 
 - **Tied embedding and output table:** `151,936 × 1,024 = 155,582,464` parameters [derived].
-- **Per decoder layer:** four attention projections (`q`, `k`, `v`, `o` = `1,024 × (2,048 + 1,024 + 1,024 + 2,048) = 6,291,456`) plus three MLP projections (`gate`, `up`, `down` = `3 × 1,024 × 3,072 = 9,437,184`), totaling `15,728,640` parameters per layer and `440,401,920` across `28` layers [derived].
+- **Per decoder layer:** four attention projections (`q` and `o` at `16 × 128 = 2,048`, `k` and `v` at `8 × 128 = 1,024`, giving `1,024 × (2,048 + 1,024 + 1,024 + 2,048) = 6,291,456`) plus three MLP projections (`gate`, `up`, `down` = `3 × 1,024 × 3,072 = 9,437,184`), totaling `15,728,640` parameters per layer and `440,401,920` across `28` layers [derived].
 - **Total weight bytes:** `595,984,384 × 2 = 1,191,968,768` bytes [derived] (RMSNorm weights add less than `0.1%` [derived]).
 - **Weight floor on RTX 4090:** `1,191,968,768 ÷ (1,008 × 10^9) ≈ 1.18 ms` [derived].
 - **KV cache read per token of context:** `28` layers × `2` tensors (K and V) × `8` KV heads × `128` values × `2` bytes = `114,688` bytes per token [derived].
 
-Note that the Hub's checkpoint file size (`qwen3.weights.bytes`: `1,503,300,328` bytes [unverified]) {{claim:qwen3.weights.bytes}} is `311,331,560` bytes larger than the weight matrices above [derived]—close to one extra copy of the embedding table (`311,164,928` bytes [derived]). Because the course has not opened the checkpoint file to inspect why, the byte floor uses the matrix sum from `config.json`, not the raw file size.
+Note that the Hub's checkpoint file size (`1,503,300,328` bytes [unverified]) {{claim:qwen3.weights.bytes}} is `311,331,560` bytes larger than the weight matrices above [derived]—close to one extra copy of the embedding table (`311,164,928` bytes [derived]). Because the course has not opened the checkpoint file to inspect why, the byte floor uses the matrix sum from `config.json`, not the raw file size.
 
 ## The `"300 µs"` question and flat curves
 
