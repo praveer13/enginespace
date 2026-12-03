@@ -14,7 +14,7 @@ import { describe, expect, test } from 'bun:test'
 import type { ContentIndex } from '@es/schema'
 import { compileContent } from '../../scripts/content/build.ts'
 import { findTables, moduleKit } from './module-kit.ts'
-import { l1LaunchRows, l1StepWindow, MODEL_TABLES } from './tr3-demos.ts'
+import { l1LaunchRows, l1StepWindow, MODEL_TABLES, PREDICTIONS } from './tr3-demos.ts'
 import { read, repo } from './support.ts'
 
 const LESSON_FILES = ['content/modules/tr3/lessons/l1-a-trace-is-evidence.md'] as const
@@ -149,14 +149,19 @@ describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
     expect(lesson1).toContain('the course has opened no trace of the pinned engine')
     expect(lesson1).toContain('a duration in a profile is read inside that profile.')
   })
+
+  test('tr3.l1.p1 two-stream lag is 29 µs (55 − 26), matching correlation id 43 after traceBuilder sorts spans', () => {
+    expect(PREDICTIONS['tr3.l1.p1'].reference()).toBe(29)
+  })
 })
 
 describe('TR3 module page: synthetic first screen, WAIT lines, prerequisites and Start', () => {
-  test('first screen states synthetic model traces and unpublished lab, and WAIT lines omit banned words', () => {
+  test('first screen (first two sentences) states synthetic model traces and unpublished lab, and WAIT lines omit banned words', () => {
     const body = moduleText.replace(/^---\n[\s\S]*?\n---\n/, '')
     const firstPara = body.split('\n\n')[0] ?? ''
-    expect(firstPara).toContain("made by the course's model of the step loop")
-    expect(firstPara).toContain('not published yet')
+    const firstTwoSentences = firstPara.split(/(?<=\.)\s+/).slice(0, 2).join(' ')
+    expect(firstTwoSentences).toContain("made by the course's model of the step loop")
+    expect(firstTwoSentences).toContain('not published yet')
     expect(moduleText).toContain('Traces captured from vLLM on real GPUs are not recorded yet.')
     expect(moduleText).toContain('Opening a trace of your own arrives with the profiling lab, which is not published yet.')
     expect(moduleText).not.toMatch(/\bowner\b/i)
