@@ -564,6 +564,12 @@
   min-height: clamp(30rem, 100svh - 6rem, 52rem);
 }
 
+@media (max-width: 63.999rem) {
+  .es-c-game__loading[data-reserve] {
+    min-height: 76rem;
+  }
+}
+
 /*
  * On a wide screen a game the learner has opened takes the room the lesson leaves beside its tape: the tickets keep their measure, and the
  * game's view gets about the width it has on its own page.

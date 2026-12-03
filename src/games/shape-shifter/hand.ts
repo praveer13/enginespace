@@ -198,7 +198,10 @@ export function keepDock(frame: HTMLElement, seat: () => void): () => void {
       return
     }
     // A pinned dock stays at the foot whatever the drawing does; one in the flow has moved by the change of its top in the page.
-    const moved = pinned ? 0 : dock.getBoundingClientRect().top + window.scrollY - top
+    // Only adjust window scroll when the game frame itself is in the viewport: if the reader is scrolled far away (e.g. on #test), never self-scroll (DC-F).
+    const frameBox = frame.getBoundingClientRect()
+    const inView = frameBox.bottom > 0 && frameBox.top < window.innerHeight
+    const moved = pinned || !inView ? 0 : dock.getBoundingClientRect().top + window.scrollY - top
     if (Math.abs(moved) >= 0.5) window.scrollBy({ top: moved, behavior: 'instant' })
     const high = drawing.getBoundingClientRect().height
     if (high > tallest) {
