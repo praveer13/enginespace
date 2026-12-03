@@ -21,6 +21,7 @@ const LESSON_FILES = [
   'content/modules/tr3/lessons/l1-a-trace-is-evidence.md',
   'content/modules/tr3/lessons/l2-capturing-vllm-at-v0-33-0.md',
   'content/modules/tr3/lessons/l3-nsys-and-cuda-graphs.md',
+  'content/modules/tr3/lessons/l4-attribution.md',
 ] as const
 const MODULE_FILE = 'content/modules/tr3/module.md'
 const CLAIMS_FILE = 'content/claims/tr3.yaml'
@@ -29,11 +30,10 @@ const result = compileContent({ root: repo })
 const lesson1 = read(LESSON_FILES[0])
 const lesson2 = read(LESSON_FILES[1])
 const lesson3 = read(LESSON_FILES[2])
+const lesson4 = read(LESSON_FILES[3])
 const moduleText = read(MODULE_FILE)
 
 const TO_COME_KCS = [
-  'tr3.partition',
-  'tr3.gap-cause',
   'tr3.step-floor',
   'tr3.flat-curve',
 ] as const
@@ -110,6 +110,12 @@ describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
     expect(lesson3).toContain('An empty stretch on one GPU stream is not an idle GPU')
     expect(lesson3).not.toContain('Queue Dur')
   })
+
+  test('lesson 4 carries rule 11 form with GAP_WORD, maps CPU gap to TR2 bubble, and uses graded attribute', () => {
+    expect(lesson4).toContain('```text\nstep time = GPU-busy + CPU gap + both idle\n```')
+    expect(lesson4).toContain('a CPU gap is the bubble of TR2 as a trace shows it.')
+    expect(lesson4).toContain('level: attribute\nmode: graded')
+  })
 })
 
 describe('TR3 module page: synthetic first screen, WAIT lines, prerequisites and Start', () => {
@@ -156,6 +162,7 @@ moduleKit({
     'A trace is evidence: tracks, spans, correlation ids and flows',
     'Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto',
     'nsys and CUDA graphs: node-level traces, and what disappears inside a graph',
+    'Attribution: every nanosecond in one category, and the cause of a gap',
   ],
   labs: [{ id: 'tr3.profile', lane: 'F', stages: ['s1', 's2', 's3', 's4', 's5'] }],
   announces: 'It runs on a GPU, outside the browser, and is not published yet',

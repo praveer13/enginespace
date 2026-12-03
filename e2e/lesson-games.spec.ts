@@ -68,11 +68,12 @@ test.describe('each block starts its level in the lesson (acceptance 1)', () => 
         await expect(game).toHaveAttribute('data-mode', block.mode)
         // The game's tape names the level and the mode, as on the game's own page.
         await expect(game).toContainText(`${titleOf(block)} · ${block.mode}`)
-        // A graded block's run is on a seed of its own, drawn when the level started; a practice block's on the level's pinned seed.
+        // A graded block's run is on a seed of its own, drawn when the level started (or withheld from the DOM when seedInPage is false); a practice block's on the level's pinned seed.
         const practiceSeed = levelOf(GAMES.get(block.game)!, block.level)!.practiceSeed
-        const seed = Number(await game.getAttribute('data-seed'))
-        if (block.mode === 'graded') expect(seed, `${block.game}/${block.level} graded`).not.toBe(practiceSeed)
-        else expect(seed, `${block.game}/${block.level} practice`).toBe(practiceSeed)
+        const rawSeed = await game.getAttribute('data-seed')
+        if (block.mode === 'graded') {
+          if (rawSeed !== null) expect(Number(rawSeed), `${block.game}/${block.level} graded`).not.toBe(practiceSeed)
+        } else expect(Number(rawSeed), `${block.game}/${block.level} practice`).toBe(practiceSeed)
       }
     })
   }

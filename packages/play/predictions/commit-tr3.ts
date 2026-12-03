@@ -73,4 +73,14 @@ export const COMMITS: Readonly<Record<string, Commit>> = {
     tag: 'derived',
     truth: () => 28 * 8,
   },
+  'tr3.l4.p1': {
+    says: ['ends at 40 µs', 'starts at 65 µs', 'host time before the launch call'],
+    working: [
+      'The first part of a gap between two kernels is the host time from the first kernel\'s end to the start of the second kernel\'s launch call, clipped at zero.',
+      `Kernel A ends at ${figure(40)} µs and the launch call starts at ${figure(65)} µs, so ${figure(65)} − ${figure(40)} = ${figure(25)} µs.`,
+    ],
+    sources: [],
+    tag: 'derived',
+    truth: () => 25,
+  },
 }

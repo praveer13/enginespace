@@ -49,6 +49,7 @@ export const OPENERS: readonly OpenerRow[] = [
   { lesson: 'tr3.l1', opener: 'C', first: ['play:gap-hunt/read'], graded: [] },
   { lesson: 'tr3.l2', opener: 'C', first: [], graded: [] },
   { lesson: 'tr3.l3', opener: 'B', first: ['play:gap-hunt/graphs'], graded: [] },
+  { lesson: 'tr3.l4', opener: 'B', first: ['play:gap-hunt/gap'], graded: ['play:gap-hunt/attribute'] },
   // TR5a, the KV page pool
   { lesson: 'tr5a.l1', opener: 'A', first: ['play:pool/one-group', 'play:pool/two-kinds'], graded: [] },
   { lesson: 'tr5a.l2', opener: 'B', first: ['play:pool/same-size'], graded: [] },
