@@ -19,7 +19,7 @@ export const MODULE_ROWS: readonly ModuleRow[] = [
   { id: 'tr0', curriculum: 'curriculum/TR0-pytorch-for-rust.md', lessons: 5, afterGame: 3, atCommit: 5, gameBlocks: 6 },
   { id: 'tr1', curriculum: 'curriculum/TR1-read-the-engines.md', lessons: 7, afterGame: 9, atCommit: 6, gameBlocks: 8 },
   { id: 'tr2', curriculum: 'curriculum/TR2-the-step-loop.md', lessons: 7, afterGame: 4, atCommit: 4, gameBlocks: 9 },
-  { id: 'tr3', curriculum: 'curriculum/TR3-profile-a-real-engine.md', lessons: 1, afterGame: 0, atCommit: 1, gameBlocks: 1 },
+  { id: 'tr3', curriculum: 'curriculum/TR3-profile-a-real-engine.md', lessons: 3, afterGame: 0, atCommit: 3, gameBlocks: 2 },
   { id: 'tr4', curriculum: 'curriculum/TR4-backends-as-a-consumer.md', lessons: 0, afterGame: 0, atCommit: 0, gameBlocks: 0 },
   { id: 'tr5a', curriculum: 'curriculum/TR5a-hybrid-kv-and-adapter-pages.md', lessons: 4, afterGame: 5, atCommit: 2, gameBlocks: 9 },
   { id: 'tr5b', curriculum: 'curriculum/TR5b-offload-connector-events.md', lessons: 0, afterGame: 0, atCommit: 0, gameBlocks: 0 },

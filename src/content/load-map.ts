@@ -7,18 +7,26 @@
  * and a hook that starts the load in an effect and never in render. The glob sits inside a function, as load.ts's do, so that the
  * server renderer of the tests, which has no `import.meta.glob`, can import this module.
  */
-import type { CourseMap } from '@es/schema'
+import type { CourseMap, KcDescriptions } from '@es/schema'
 import { once, pick, useSource } from './load'
 import type { Loaded, Source } from './load'
 
-const mapFiles = () => import.meta.glob<CourseMap>('./generated/map.json', { import: 'default' })
+const mapFiles = () => import.meta.glob<CourseMap | KcDescriptions>(['./generated/map.json', './generated/kc-descriptions.json'], { import: 'default' })
 
 /** The compiled map, or a rejection that says the compiler has not run. */
 export function loadMap(): Promise<CourseMap> {
   return once('map', async () => {
-    const map = await pick(mapFiles(), './generated/map.json')
+    const files = mapFiles()
+    const [map, descriptions] = (await Promise.all([
+      pick(files, './generated/map.json'),
+      pick(files, './generated/kc-descriptions.json'),
+    ])) as [CourseMap | null, KcDescriptions | null]
     if (map === null) throw new Error('the course map was not compiled: run `bun scripts/content/build.ts`')
-    return map
+    if (descriptions === null) return map
+    return {
+      ...map,
+      kcs: map.kcs.map((kc) => ({ ...kc, description: descriptions[kc.id] ?? kc.description })),
+    }
   })
 }
 

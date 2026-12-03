@@ -86,7 +86,7 @@ export function TodayView({ families: given }: TodayViewProps) {
 
   // An idea in the words of the course: its own sentence from the map, its module's code, and the day it was last seen.
   const ideas = useMemo(() => {
-    const sentences = new Map((map.status === 'ready' ? map.value.kcs : []).map((kc) => [kc.id, kc.description]))
+    const sentences = new Map((map.status === 'ready' ? map.value.kcs : []).filter((kc): kc is typeof kc & { description: string } => kc.description !== undefined).map((kc) => [kc.id, kc.description]))
     return (views: readonly LineView[]): IdeaRow[] =>
       views.map((view) => {
         const seen = set.cards.get(view.kc)?.lastDay

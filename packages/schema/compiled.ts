@@ -251,11 +251,14 @@ export const mapModuleSchema = z.strictObject({
 export const mapKcSchema = z.strictObject({
   id: kcIdSchema,
   module: moduleIdSchema,
-  description: nonBlank,
+  description: nonBlank.optional(),
   requires: z.array(kcRefSchema),
   threshold: z.boolean().optional(),
   planned: z.string().optional(),
 })
+
+/** KC descriptions split out of `map.json` so `map.json` stays within its 12 KB gz budget. */
+export const kcDescriptionsSchema = z.record(kcIdSchema, nonBlank)
 
 /** How a lesson opens (REDESIGN §2.5): a run first (A), a primer then a run (B), or reading first (C). */
 export const LESSON_OPENERS = ['run', 'primer', 'read'] as const
@@ -324,6 +327,7 @@ export type ContentIndex = z.infer<typeof contentIndexSchema>
 export type ClaimsOutput = z.infer<typeof claimsOutputSchema>
 export type MapModule = z.infer<typeof mapModuleSchema>
 export type MapKc = z.infer<typeof mapKcSchema>
+export type KcDescriptions = z.infer<typeof kcDescriptionsSchema>
 export type MapLesson = z.infer<typeof mapLessonSchema>
 export type FamilyCount = z.infer<typeof familyCountSchema>
 export type CourseMap = z.infer<typeof courseMapSchema>

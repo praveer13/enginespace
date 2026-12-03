@@ -124,4 +124,14 @@ export const PREDICTIONS: Readonly<Record<string, NumericPrediction>> = {
       return (kernelStart - callEnd) / NS
     },
   },
+  'tr3.l2.p1': {
+    kind: 'numeric',
+    unit: 'steps',
+    reference: () => 6,
+  },
+  'tr3.l3.p1': {
+    kind: 'numeric',
+    unit: 'kernels',
+    reference: () => 28 * 8,
+  },
 }

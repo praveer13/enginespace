@@ -59,12 +59,13 @@ describe('map.json', () => {
   })
 
   test('lists every KC of the graph with its module, its edges and its planned task, in the graph\'s order', () => {
+    const descriptions = JSON.parse(output(sample, 'src/content/generated/kc-descriptions.json')) as Record<string, string>
     expect(map.kcs.map((kc) => kc.id)).toEqual(graph.map((kc) => kc.id))
     for (const [index, kc] of graph.entries()) {
       const made = map.kcs[index]
       expect(made.module).toBe(kc.id.startsWith('cap.') ? 'capstone' : kc.id.slice(0, kc.id.indexOf('.')))
       expect(made.requires).toEqual(kc.requires)
-      expect(made.description).toBe(kc.description)
+      expect(descriptions[kc.id]).toBe(kc.description)
       expect(made.threshold).toBe(kc.threshold)
       expect(made.planned).toBe(kc.planned)
     }

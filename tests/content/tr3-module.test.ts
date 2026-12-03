@@ -17,65 +17,28 @@ import { findTables, moduleKit } from './module-kit.ts'
 import { l1LaunchRows, l1StepWindow, MODEL_TABLES, PREDICTIONS } from './tr3-demos.ts'
 import { read, repo } from './support.ts'
 
-const LESSON_FILES = ['content/modules/tr3/lessons/l1-a-trace-is-evidence.md'] as const
+const LESSON_FILES = [
+  'content/modules/tr3/lessons/l1-a-trace-is-evidence.md',
+  'content/modules/tr3/lessons/l2-capturing-vllm-at-v0-33-0.md',
+  'content/modules/tr3/lessons/l3-nsys-and-cuda-graphs.md',
+] as const
 const MODULE_FILE = 'content/modules/tr3/module.md'
 const CLAIMS_FILE = 'content/claims/tr3.yaml'
 
 const result = compileContent({ root: repo })
 const lesson1 = read(LESSON_FILES[0])
+const lesson2 = read(LESSON_FILES[1])
+const lesson3 = read(LESSON_FILES[2])
 const moduleText = read(MODULE_FILE)
 
 const TO_COME_KCS = [
-  'tr3.capture-window',
-  'tr3.graph-traces',
   'tr3.partition',
   'tr3.gap-cause',
   'tr3.step-floor',
   'tr3.flat-curve',
-  'tr3.provider-preflight',
 ] as const
 
 const TO_COME_CLAIMS = [
-  'vllm.profiling.choose-torch',
-  'vllm.profiling.config-flag',
-  'vllm.profiling.config-since',
-  'vllm.profiling.kinds',
-  'vllm.profiling.torch-needs-dir',
-  'vllm.profiling.activities-default',
-  'vllm.profiling.cuda-only-activity',
-  'vllm.profiling.bench-profile-flag',
-  'vllm.profiling.trace-name',
-  'vllm.profiling.frontend-trace-name',
-  'vllm.profiling.prefix-name',
-  'vllm.profiling.flush-time',
-  'vllm.profiling.start-stop-http',
-  'vllm.profiling.delay-iterations',
-  'vllm.profiling.max-iterations',
-  'vllm.profiling.frontend-whole-range',
-  'vllm.profiling.second-start',
-  'vllm.profiling.warmup-default',
-  'vllm.profiling.active-default',
-  'vllm.profiling.warmup-discarded',
-  'vllm.profiling.step-annotation-detailed',
-  'vllm.profiling.annotation-wraps-execute',
-  'vllm.profiling.annotation-counts-step',
-  'vllm.profiling.delay-counts-steps',
-  'vllm.profiling.max-stops',
-  'vllm.profiling.warmup-not-counted',
-  'vllm.profiling.schedule-built',
-  'vllm.profiling.schedule-once',
-  'vllm.profiling.torch-range',
-  'vllm.profiling.cuda-range',
-  'vllm.profiling.cuda-kind-api',
-  'vllm.profiling.nsys-spawn',
-  'vllm.profiling.nsys-server-flags',
-  'vllm.profiling.nsys-per-run',
-  'vllm.profiling.proton-graph-attribution',
-  'vllm.profiling.proton-chrome-eager',
-  'vllm.install.cuda13-driver',
-  'vllm.install.compat-drivers',
-  'vllm.install.compat-gpus',
-  'vllm.install.doc-default-cuda',
   'vllm.mrv2.temperature-early-return',
   'vllm.mrv2.gumbel-sample-grid',
   'vllm.mrv2.gumbel-sample-local',
@@ -97,25 +60,7 @@ const TO_COME_CLAIMS = [
   'sglang.profiling.labels-graph-identical',
   'sglang.profiling.auto-stop',
   'sglang.profiling.trace-names',
-  'sglang.profiling.graph-hides-source',
-  'sglang.profiling.nvtx-in-graphs',
-  'sglang.profiling.nsys-flags',
   'sglang.profiling.capture-range',
-  'torch.profiler.schedule-order',
-  'torch.profiler.warmup-skew',
-  'torch.profiler.trace-file-name',
-  'torch.profiler.worker-name-default',
-  'nsys.paranoid-level',
-  'nsys.paranoid-2-gaps',
-  'nsys.paranoid-host-container',
-  'nsys.graph-trace-default',
-  'nsys.graph-trace-node',
-  'nsys.nvtx-live',
-  'nsys.nvtx-precapture',
-  'nsys.capture-range',
-  'nsys.capture-range-repeat',
-  'nsys.trace-fork-before-exec',
-  'nsys.pytorch-annotations',
 ] as const
 
 describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
@@ -152,6 +97,18 @@ describe('TR3 lesson 1: synthetic numbers, first act and honesty rules', () => {
 
   test('tr3.l1.p1 two-stream lag is 29 µs (55 − 26), matching correlation id 43 after traceBuilder sorts spans', () => {
     expect(PREDICTIONS['tr3.l1.p1'].reference()).toBe(29)
+  })
+
+  test('lesson 2 gives warm-up pointer to TR8, unverified command tag, and Proton pointer', () => {
+    expect(lesson2).toContain("TR8's second lesson")
+    expect(lesson2).toContain('[unverified]')
+    expect(lesson2).toContain('Find the Most Expensive Kernel with Proton')
+  })
+
+  test('lesson 3 has graph-on vs graph-off table with "What else changed", stream card (a), and omits Queue Dur', () => {
+    expect(lesson3).toContain('| Mode | What the timeline shows | What disappears | What else changed |')
+    expect(lesson3).toContain('An empty stretch on one GPU stream is not an idle GPU')
+    expect(lesson3).not.toContain('Queue Dur')
   })
 })
 
@@ -195,7 +152,11 @@ moduleKit({
   lessonFiles: LESSON_FILES,
   moduleFile: MODULE_FILE,
   claimsFile: CLAIMS_FILE,
-  titles: ['A trace is evidence: tracks, spans, correlation ids and flows'],
+  titles: [
+    'A trace is evidence: tracks, spans, correlation ids and flows',
+    'Capturing vLLM at v0.33.0: `--profiler-config`, a chosen step window, Perfetto',
+    'nsys and CUDA graphs: node-level traces, and what disappears inside a graph',
+  ],
   labs: [{ id: 'tr3.profile', lane: 'F', stages: ['s1', 's2', 's3', 's4', 's5'] }],
   announces: 'It runs on a GPU, outside the browser, and is not published yet',
   demosFile: 'tests/content/tr3-demos.ts',

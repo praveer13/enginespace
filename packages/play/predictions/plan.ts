@@ -81,8 +81,10 @@ export const PLAN: Readonly<Record<string, Plan>> = {
   'tr2.l6.p2': atCommit,
   'tr2.l7.p1': atCommit,
 
-  // TR3, Trace attribution: launch-to-kernel lag on a two-stream trace, worked from the question's own timestamps.
+  // TR3, Trace attribution: launch-to-kernel lag, capture window step counts, and node-level graph kernel counts.
   'tr3.l1.p1': atCommit,
+  'tr3.l2.p1': atCommit,
+  'tr3.l3.p1': atCommit,
 
   // TR5a, KV page pool: the presets of the level's model, its adapter catalog and its pool.
   'tr5a.l1.p1': answered('pool', 'two-kinds'),

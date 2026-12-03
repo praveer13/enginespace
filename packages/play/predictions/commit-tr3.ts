@@ -49,4 +49,28 @@ export const COMMITS: Readonly<Record<string, Commit>> = {
     tag: 'derived',
     truth: () => twoStreamLagUs(),
   },
+  'tr3.l2.p1': {
+    says: ['delay_iterations', 'max_iterations', 'how many worker steps'],
+    working: [
+      '`delay_iterations` skips the first 4 worker steps after `/start_profile` before collection starts, and `max_iterations` caps how many recorded iterations are collected.',
+      `With warm-up at 0, every iteration after the delay is recorded until ${figure(6)} iterations have been collected.`,
+      `So the capture records ${figure(6)} worker steps.`,
+    ],
+    sources: [
+      { claim: 'vllm.profiling.delay-iterations', text: 'vLLM 4ba787ec (v0.33.0), docs/contributing/profiling.md' },
+      { claim: 'vllm.profiling.max-iterations', text: 'vLLM 4ba787ec (v0.33.0), docs/contributing/profiling.md' },
+    ],
+    tag: 'derived',
+    truth: () => 6,
+  },
+  'tr3.l3.p1': {
+    says: ['28 transformer layers', '8 kernels per layer', '--cuda-graph-trace=node'],
+    working: [
+      'Under `--cuda-graph-trace=node`, Nsight Systems expands a replayed CUDA graph into its individual kernel nodes on the GPU stream.',
+      `${figure(28)} layers × ${figure(8)} kernels per layer = ${figure(28 * 8)} kernel spans for one replay.`,
+    ],
+    sources: [{ claim: 'nsys.graph-trace-node', text: 'Nsight Systems 2026.5 User Guide (archived)' }],
+    tag: 'derived',
+    truth: () => 28 * 8,
+  },
 }
