@@ -11,7 +11,7 @@ _Module `tr3` · review · about 12 hours [estimated]_
 
 Prerequisites (advice, never a lock): `ks:T0.L6`, `ks:T4.L3`, `tr2`.
 
-A step's wall time is an account, and a profiler trace is the ledger that closes it. This module teaches you to read a trace as evidence, capture a chosen window of an engine run, partition every nanosecond of a step into GPU work, CPU gaps and idle time, and name the cause of each gap off the launch queue. Every trace in the browser part is made by the course's model of the step loop and labelled synthetic, and the GPU profiling lab is not published yet.
+A step's wall time is an account, and a profiler trace is the ledger that closes it: read tracks and flows, capture a chosen step window, partition every nanosecond into GPU work, CPU gaps and idle time, and name each gap's cause off the launch queue. Every trace in the browser part is made by the course's model of the step loop and labelled synthetic, and the GPU profiling lab is not published yet.
 
 The first lesson builds on kernelspace T0.L6, which taught reading a profile and its wait bars; here you read timelines instead of stacks. TR2 is strongly advised, since the module's attribution and lab test TR2's step-loop predictions. TR1 (lessons four to six, the engine's processes) and TR0 (lesson two's syncs and lesson five's NVTX annotation) are advised and not needed: this module gives a stream, a sync and the blocking calls in its own words.
 

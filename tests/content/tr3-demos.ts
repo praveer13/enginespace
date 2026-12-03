@@ -112,7 +112,16 @@ export const PREDICTIONS: Readonly<Record<string, NumericPrediction>> = {
       const k43 = b.span(s1, 55 * NS, 12 * NS, 'rope', CAT_KERNEL, 43)
       b.flow(c43, k43, 'launch')
       const trace = b.build({ source: 'synthetic', synthetic: true })
-      return (trace.spans.startNs[k43] - (trace.spans.startNs[c43] + trace.spans.durNs[c43])) / NS
+      const isLaunch = trace.strings.map((s) => s === CAT_LAUNCH)
+      const isKernel = trace.strings.map((s) => s === CAT_KERNEL)
+      let callEnd = -1
+      let kernelStart = -1
+      for (let i = 0; i < trace.spans.startNs.length; i++) {
+        if (trace.spans.corr[i] !== 43) continue
+        if (isLaunch[trace.spans.cat[i]]) callEnd = trace.spans.startNs[i] + trace.spans.durNs[i]
+        if (isKernel[trace.spans.cat[i]]) kernelStart = trace.spans.startNs[i]
+      }
+      return (kernelStart - callEnd) / NS
     },
   },
 }
