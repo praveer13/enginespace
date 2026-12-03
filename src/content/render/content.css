@@ -565,8 +565,16 @@
 }
 
 @media (max-width: 63.999rem) {
-  .es-c-game__loading[data-reserve] {
+  .es-c-game__loading[data-reserve],
+  .es-c-game__embed {
     min-height: 76rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .es-c-game__loading[data-reserve],
+  .es-c-game__embed {
+    min-height: 96rem;
   }
 }
 
