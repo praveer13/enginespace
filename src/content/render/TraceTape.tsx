@@ -106,9 +106,9 @@ export default function TraceTape({ block, scope, rev, autoFocus = false }: Trac
     <div className="es-trace-run__tape" ref={root} data-trace-run={scope} data-marks={exportMarks(notes).length}>
       {narrow ? <TraceModes mode={mode} onMode={setMode} /> : null}
       {list ? (
-        <ListMode trace={trace} traceId={block.id} headingLevel={3} title="The tape" notes={notes} onActions={onActions} initialStep={OPENING_STEP} />
+        <ListMode trace={trace} traceId={block.id} headingLevel={3} title="The trace" notes={notes} onActions={onActions} initialStep={OPENING_STEP} />
       ) : (
-        <TraceView trace={trace} traceId={block.id} headingLevel={3} title="The tape" initialWindow={opening} defaultNotes={notes} onNotesChange={onNotes} />
+        <TraceView trace={trace} traceId={block.id} headingLevel={3} title="The trace" initialWindow={opening} defaultNotes={notes} onNotesChange={onNotes} />
       )}
       <div className="es-trace-run__check">
         {/* Not disabled while it writes: a button that disables itself under the learner's finger drops focus to the page. A second press waits. */}

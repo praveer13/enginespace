@@ -38,6 +38,7 @@ const COMMIT_PARTS: Readonly<Record<string, () => Promise<{ readonly COMMITS: Re
   tr0: () => import('./commit-tr0'),
   tr1: () => import('./commit-tr1'),
   tr2: () => import('./commit-tr2'),
+  tr3: () => import('./commit-tr3'),
   tr5a: () => import('./commit-tr5a'),
   tr6: () => import('./commit-tr6'),
   tr8: () => import('./commit-tr8'),

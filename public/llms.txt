@@ -45,7 +45,8 @@
 
 ### Profile a real engine (`tr3`)
 
-- Planned: not written yet.
+- [Overview](md/tr3/index.md): what the module teaches, and its lessons
+- [A trace is evidence: tracks, spans, correlation ids and flows](md/tr3/l1-a-trace-is-evidence.md): lesson `tr3.l1`, about 35 minutes [estimated]
 
 ### Attention backends as a consumer (`tr4`)
 

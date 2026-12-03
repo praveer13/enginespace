@@ -94,13 +94,13 @@ describe('a module that is written gives its own prerequisites, artifacts and la
   })
 
   test('a planned module shows what course.yaml holds, and no labs', () => {
-    const tr3 = map.modules.find((module) => module.id === 'tr3')
-    expect(tr3?.prereqs).toEqual(['ks:T0.L6', 'ks:T4.L3', 'tr2'])
-    expect(tr3?.artifacts.map((artifact) => [artifact.id, artifact.lane])).toEqual([
-      ['gap-hunt', 'B'],
-      ['tr3.profile', 'F'],
+    const tr4 = map.modules.find((module) => module.id === 'tr4')
+    expect(tr4?.prereqs).toEqual(['ks:T4.L6', 'ks:T5.L5', 'tr0', 'tr2'])
+    expect(tr4?.artifacts.map((artifact) => [artifact.id, artifact.lane])).toEqual([
+      ['dispatch', 'B'],
+      ['tr4.sweep', 'F'],
     ])
-    expect(tr3?.labs).toEqual([])
+    expect(tr4?.labs).toEqual([])
   })
 
   test('the module\'s file wins over course.yaml, and course.yaml\'s prerequisites for a written module are then ignored', () => {
