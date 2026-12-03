@@ -672,6 +672,12 @@
   }
 }
 
+@media (max-width: 22rem) {
+  .es-run__loading {
+    min-height: 96rem;
+  }
+}
+
 /* ---------------------------------------------------------------------------------------------- a trace */
 
 /* A trace block is a run in the same frame (W2-T42): the same head, the same dashed place where it waits, and the tape under it. */
