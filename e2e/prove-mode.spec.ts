@@ -397,3 +397,17 @@ test.describe('a graded run that is not a Prove run', () => {
     await expect(page.locator('[data-prove-panel]')).toHaveAttribute('data-stake', 'counts')
   })
 })
+
+test('DC-C: double-clicking Start the Prove run does not click a link underneath and forfeit the attempt', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await openProve(page, CASES[0])
+  await page.getByLabel(/My coding agent and any AI chat are closed/).check()
+  const button = page.getByRole('button', { name: 'Start the Prove run' })
+  await expect(button).toBeEnabled()
+  const box = await button.boundingBox()
+  if (box === null) throw new Error('Start button has no box')
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2)
+  await page.waitForTimeout(500)
+  await expect(page).toHaveURL(/\/play\/verifier\?level=exact&mode=prove/)
+  await expect(page.locator('section[data-game]')).toBeVisible()
+})

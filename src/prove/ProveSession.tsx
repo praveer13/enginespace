@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useId, useRef, useState } from 'react'
+import { Suspense, useEffect, useId, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react'
 import { Link } from 'react-router'
 import type { GameEntry, GameMode, RunRecord, RunResult } from '@es/play'
 import { PrimaryButton } from '@/design/components/PrimaryButton'
@@ -285,9 +285,32 @@ export default function ProveSession({ entry, level, Game, record }: ProveSessio
       when={when}
       attested={attested}
       onAttest={setAttested}
-      onStart={() => {
+      onStart={(event) => {
         // Start waits for the ledger: an attempt begun before the record of past ones is read would count on a guess.
         if (stake === null) return
+        // Swallow a rapid double-click's second press at the Start button's coordinates so unmounting the panel cannot click a link underneath (DC-C).
+        if (event.detail > 0) {
+          const { clientX, clientY } = event
+          const startedAt = performance.now()
+          const drop = () => {
+            document.removeEventListener('click', swallow, true)
+            document.removeEventListener('pointerdown', swallow, true)
+          }
+          const swallow = (next: MouseEvent) => {
+            if (performance.now() - startedAt >= 450) {
+              drop()
+              return
+            }
+            if (next.detail < 2 && next.target instanceof Element && next.target.closest('[data-game]') !== null) return
+            if (Math.hypot(next.clientX - clientX, next.clientY - clientY) <= 16) {
+              next.preventDefault()
+              next.stopPropagation()
+            }
+          }
+          document.addEventListener('click', swallow, true)
+          document.addEventListener('pointerdown', swallow, true)
+          window.setTimeout(drop, 450)
+        }
         const at = clock()
         // The attempt is written as it starts, when it counts: one left before its end is then a miss, not a fresh draw.
         const counts = stakeAt(stake, at).counts
@@ -315,7 +338,7 @@ interface ProvePanelProps {
   readonly when: string | null
   readonly attested: boolean
   onAttest(attested: boolean): void
-  onStart(): void
+  onStart(event: ReactMouseEvent<HTMLButtonElement>): void
   readonly back: string
 }
 
