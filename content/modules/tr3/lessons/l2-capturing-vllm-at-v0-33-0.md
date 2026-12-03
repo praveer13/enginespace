@@ -9,7 +9,7 @@ kcs: [tr3.capture-window, tr3.provider-preflight]
 builds_on: [ks:T5.L10, ks:T7.L2]
 ---
 
-Profiling a whole server run produces a huge file and drags inference down, so a real capture records only a small, chosen window of steady-state steps. The first steps of a run are not a step's normal time because one-time setup such as JIT compilation and cache fill runs there; TR8's second lesson gives the rule for cutting warm-up before you measure ({{ks:T7.L2}}).
+Profiling a whole server run produces a huge file and drags inference down, so a real capture records only a small, chosen window of steady-state steps. The first steps of a run are not a step's normal time because one-time setup such as JIT compilation and cache fill runs there; cutting warm-up before you measure is covered in {{ks:T7.L2}} (and in detail later in TR8's second lesson).
 
 At vLLM `v0.33.0`, you turn profiling on at server start with `--profiler-config` {{claim:vllm.profiling.config-flag}}, choose a profiler kind (`torch`, `cuda` or `proton`) {{claim:vllm.profiling.kinds}}, and bracket the steps you want over HTTP with `/start_profile` and `/stop_profile` {{claim:vllm.profiling.start-stop-http}}. Two fields on `/start_profile` pick the window: `delay_iterations` skips warm-up worker steps before recording begins {{claim:vllm.profiling.delay-iterations}}, and `max_iterations` caps how many recorded steps the capture holds {{claim:vllm.profiling.max-iterations}}.
 
@@ -23,7 +23,7 @@ tasks: [capture-window]
 
 ## Turning the torch profiler on in vLLM
 
-vLLM added `--profiler-config` in `v0.13.0` {{claim:vllm.profiling.config-since}}. Its `ProfilerKind` takes one of three values: `torch`, `cuda` or `proton` {{claim:vllm.profiling.kinds}}. For medium-overhead profiling with stack traces, shapes and memory events, the guide recommends the PyTorch profiler (`torch`) while warning that those features add overhead and are not for benchmarking {{claim:vllm.profiling.choose-torch}}.
+vLLM added `--profiler-config` in `v0.13.0` {{claim:vllm.profiling.config-since}}. Its `ProfilerKind` takes one of three values: `torch` (the PyTorch profiler), `cuda` (CUDA profiler start/stop calls for NVIDIA Nsight Systems, covered in the next lesson) or `proton` (Triton's kernel profiler) {{claim:vllm.profiling.kinds}}. For medium-overhead profiling with stack traces, shapes and memory events, the guide recommends the PyTorch profiler (`torch`) while warning that those features add overhead and are not for benchmarking {{claim:vllm.profiling.choose-torch}}.
 
 When you pick `torch`, vLLM refuses to start unless `torch_profiler_dir` is set so the worker knows where to write traces {{claim:vllm.profiling.torch-needs-dir}}. By default, the profiler records both `CPU` and `CUDA` activities on NVIDIA GPUs (and `CPU` alone on a CPU host) {{claim:vllm.profiling.activities-default}}. Passing only `["CUDA"]` drops CPU annotations and the `AsyncLLM` frontend CPU trace, cutting both overhead and file size when you only need device kernels {{claim:vllm.profiling.cuda-only-activity}}. When driving the server with `vllm bench serve`, the `--profile` flag toggles profiling for the benchmark run {{claim:vllm.profiling.bench-profile-flag}}.
 
@@ -36,18 +36,18 @@ vllm serve Qwen/Qwen3-0.6B \
 
 ## Choosing the exact step window
 
-Every worker iteration runs through `annotate_profile`, which wraps `model_runner.execute_model` {{claim:vllm.profiling.annotation-wraps-execute}} and calls `self.profiler.step()` once per worker iteration, whether or not collection is active {{claim:vllm.profiling.annotation-counts-step}}. With the `torch` kind, that annotation becomes a `torch.profiler.record_function` range while the profiler is running and recording CPU activity {{claim:vllm.profiling.torch-range}}. Detailed annotations expand the step name to include scheduled tokens and per-phase sums (`sq`, `sk`, `sqsq`, `sqsk`) {{claim:vllm.profiling.step-annotation-detailed}}.
+Every worker iteration runs through `annotate_profile`, which wraps `model_runner.execute_model` {{claim:vllm.profiling.annotation-wraps-execute}} and calls `self.profiler.step()` once per worker iteration, whether or not collection is active {{claim:vllm.profiling.annotation-counts-step}}. With the `torch` kind, that annotation becomes a `torch.profiler.record_function` range while the profiler is running and recording CPU activity {{claim:vllm.profiling.torch-range}}. Detailed annotations expand the step name to include scheduled tokens and per-phase sums (unpacked in the last lesson beside SGLang's step labels) {{claim:vllm.profiling.step-annotation-detailed}}.
 
 Two mechanisms control which steps land in the trace:
 
-1. **HTTP session bounds (`delay_iterations`, `max_iterations`).** When you `POST /start_profile`, vLLM starts counting worker iterations from zero. If `delay_iterations` is positive, the profiler begins when the active iteration count equals `delay_iterations` {{claim:vllm.profiling.delay-counts-steps}}. Once running, it stops itself when the number of recorded iterations exceeds `max_iterations` (`0` means no limit) {{claim:vllm.profiling.max-iterations}} {{claim:vllm.profiling.max-stops}}. Warm-up iterations where data is discarded do not count toward `max_iterations` {{claim:vllm.profiling.warmup-not-counted}}.
+1. **HTTP session bounds (`delay_iterations`, `max_iterations`).** When you `POST /start_profile`, vLLM starts counting worker iterations from zero. If `delay_iterations` is positive, the profiler begins when the active iteration count equals `delay_iterations` {{claim:vllm.profiling.delay-counts-steps}}. Once running, it stops itself once `max_iterations` recorded iterations have completed (`0` means no limit) {{claim:vllm.profiling.max-iterations}} {{claim:vllm.profiling.max-stops}}. Warm-up iterations where data is discarded do not count toward `max_iterations` {{claim:vllm.profiling.warmup-not-counted}}.
 2. **PyTorch profiler schedule (`wait_iterations`, `warmup_iterations`, `active_iterations`).** PyTorch's `torch.profiler.schedule` skips `skip_first`, waits for `wait`, warms up for `warmup` and records for `active` steps {{claim:torch.profiler.schedule-order}}, and warns that a zero warm-up can skew results {{claim:torch.profiler.warmup-skew}}. In vLLM, `warmup_iterations` defaults to `0` (schedule disabled, recording every iteration) {{claim:vllm.profiling.warmup-default}} and `active_iterations` defaults to `5` {{claim:vllm.profiling.active-default}}. vLLM builds a schedule only when `warmup_iterations` or `wait_iterations` is above zero {{claim:vllm.profiling.schedule-built}}, and runs one cycle (`skip_first=0`, `repeat=1`) {{claim:vllm.profiling.schedule-once}}. During warm-up the profiler runs but discards its data {{claim:vllm.profiling.warmup-discarded}}.
 
 :::predict
 id: tr3.l2.p1
 reveal: at-commit
 kcs: [tr3.capture-window]
-prompt: "You send `/start_profile` with `delay_iterations` set to 4 and `max_iterations` set to 6 (with schedule warm-up left at its default of 0) [synthetic]. Counting worker steps after `/start_profile` from zero, how many worker steps does the capture record?"
+prompt: "You send `/start_profile` with `delay_iterations` set to 4 and `max_iterations` set to 6 (with schedule warm-up left at its default of 0) [synthetic]. In total, how many worker steps does the capture record?"
 answer:
   kind: numeric
   unit: "steps"

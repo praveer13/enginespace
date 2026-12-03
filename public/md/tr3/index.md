@@ -28,7 +28,7 @@ The browser part is six lessons and one game, and none of it needs a GPU.
 
 TR3's six lessons are six separate subjects: reading a trace, two capture tools, the partition and gap causes, byte floors and flat curves, and a second engine's profiler. So no lesson carries a table of what changed since the one before.
 
-The game is Trace attribution (`gap-hunt`), on the Traces page: you attribute the gap. Four levels run on synthetic traces made by the course's model of the step loop: `read` and `graphs` for practice, and `gap` and `attribute` graded on fresh draws. Two further levels wait:
+The game is Trace attribution (`gap-hunt`), on the Traces page: you attribute the gap. Four levels run on synthetic traces made by the course's model of the step loop: `read`, `graphs` and `gap` for practice in the lessons, and `attribute` graded on fresh draws (with `gap` also playable graded on the game's own page). Two further levels wait:
 
 - **Real traces.** Traces captured from vLLM on real GPUs are not recorded yet. Every trace here is made by the course's model of the step loop, and Attribute on its traces counts for this module meanwhile.
 - **Your trace.** Opening a trace of your own arrives with the profiling lab, which is not published yet. Until then, every level runs on traces the course's model makes.

@@ -22,7 +22,7 @@ step time = GPU-busy + CPU gap + both idle
 
 **GPU-busy** is the union of all kernel and copy spans across every captured GPU stream, split into **kernel** (any nanosecond with a kernel running on at least one stream) and **copy-only** (a memory copy running while no kernel runs). **CPU gap** is GPU-idle time while the engine's main thread is busy; a CPU gap is the bubble of TR2 as a trace shows it. **Both idle** is GPU-idle time while the main thread is also idle. **Overlap**—main-thread busy time hidden underneath GPU-busy time—is reported beside the partition and sits in none of its three terms.
 
-Because the categories partition the window exactly in integer nanoseconds, every nanosecond of a step's wall time (its TPOT) is accounted for. Real engine captures from the profiling lab are not published yet, so a captured breakdown for your GPU sits as `—` (not measured yet: recorded by the profiling lab on your own GPU) rather than a guessed figure.
+Because the categories partition the window exactly in integer nanoseconds, every nanosecond of a step's wall time—its time per output token (TPOT)—is accounted for. Real engine captures from the profiling lab are not published yet, so a captured breakdown for your GPU sits as `—` (not measured yet: recorded by the profiling lab on your own GPU) rather than a guessed figure.
 
 ## Reading a gap's cause off the launch queue
 
