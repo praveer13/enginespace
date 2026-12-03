@@ -25,7 +25,7 @@ tasks: [launch-and-kernel]
 
 Every trace in this browser module is synthetic: it comes from the course's step-loop model with seeded jitter, not from a GPU capture. That is useful for learning the grammar because every timestamp and correlation id is exact, and the trace uses the same format (`trace@1`) that the course's exporter writes for real captures: integer nanoseconds from one origin, stored in columns for start, duration, track, name, category and correlation id.
 
-Look at the sixth step of the trace you just opened (`seed: 7`). The step window runs from `39,581,000 ns` to `43,177,000 ns` [synthetic], a length of `3,596,000 ns` (`3.596 ms`) [synthetic]. On the CPU thread, the engine runs `sync`, `schedule`, `prepare` and `launch`. Inside `launch`, the CUDA API lane records one `cudaMemcpyAsync` call (correlation id `130`) and then one `cudaLaunchKernel` call per kernel. On `GPU stream 0`, the copy and kernels run in stream order, starting after the host finishes queueing.
+Look at the sixth step of the trace you just opened (`seed: 7`). The step window runs from `39,581,000 ns` to `43,177,000 ns` [synthetic], a length of `3,596,000 ns` (`3.596 ms`) [synthetic]. On the CPU thread, the engine runs `sync`, `schedule`, `prepare` and `launch`. Inside `launch`, the CUDA API lane records one `cudaMemcpyAsync` call (correlation id `130`), one `cudaLaunchKernel` call per kernel, and a trailing `cudaMemcpyAsync` call (correlation id `155`) for the DtoH copy. On `GPU stream 0`, the copy and kernels run in stream order, starting after the host finishes queueing.
 
 The first four `cudaLaunchKernel` calls of that step and their kernels appear below. Printed by the course's model on 2026-12-02 at `5817055`.
 

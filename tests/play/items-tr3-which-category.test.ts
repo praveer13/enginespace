@@ -107,6 +107,24 @@ describe('the keys, read again from the ticket', () => {
     expect(byPlace.size).toBe(4)
   })
 
+  test('when the stretch is both idle, the CPU gap distractor explains that both are idle rather than claiming the GPU is busy', () => {
+    let checked = 0
+    for (const seed of chunks[0]) {
+      const item = whichCategory.make(seed, 1, 'stretch')
+      if (item.answer.kind !== 'choice') continue
+      const { correct, options } = item.answer
+      const rightOpt = options.find((o) => o.id === correct)
+      if (!rightOpt || categoryOfTerm(plain(rightOpt.text)) !== 'both-idle') continue
+      const cpuOpt = options.find((o) => categoryOfTerm(plain(o.text)) === 'cpu-gap')
+      expect(cpuOpt).toBeDefined()
+      const why = plain(cpuOpt!.why)
+      expect(why).toContain('here both are idle')
+      expect(why).not.toContain('here it is not')
+      checked++
+    }
+    expect(checked).toBeGreaterThan(0)
+  })
+
   test('from level 1 the main thread is often busy while the GPU runs, so that "the CPU is busy" is not a CPU gap; at level 3 two streams overlap', () => {
     let hidden = 0
     let twoStreams = 0

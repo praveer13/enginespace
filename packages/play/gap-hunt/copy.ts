@@ -46,7 +46,7 @@ const plural = (n: number, one: string, many: string): string => `${n} ${n === 1
 const categoriesLine = (gapWord: string): string => `kernel, copy-only, ${gapWord} or both idle`
 
 const practiceGap = 'Passes in practice when your gap is the largest one, edge to edge, and your cause is its event.'
-const practiceAttribute = (gapWord: string): string => `Passes in practice when at least ${PASS_PERCENT}% of the step's ns are in the right category and the cause is right. The ${categoriesLine(gapWord)} that the GPU runs arrive marked.`
+const practiceAttribute = `Passes in practice when at least ${PASS_PERCENT}% of the step's ns are in the right category and the cause is right. The kernels that the GPU runs arrive marked.`
 
 const gapRule = (n: number): string => `Passes when, on each of ${plural(n, 'new step', 'new steps')}, your gap is the largest one, edge to edge, and your cause is its event.`
 const attributeRule = (n: number): string => `Passes when, on each of ${plural(n, 'new step', 'new steps')}, at least ${PASS_PERCENT}% of the step's ns are in the right category and the cause is right.`
@@ -107,7 +107,7 @@ export function copyOf(level: HuntLevel, gapWord: string): HuntCopy {
         },
         prompt: `A step's time is GPU-busy time, plus ${gapWord}, plus both idle. Cover the whole step with marks, so that nothing is left unaccounted.`,
         predict: { ask: `Which takes the most of this step: ${categoriesLine(gapWord)}?`, unit: 'category' },
-        ...(level.graded ? { passRule: rule } : { practiceRule: practiceAttribute(gapWord) }),
+        ...(level.graded ? { passRule: rule } : { practiceRule: practiceAttribute }),
       }
     }
   }

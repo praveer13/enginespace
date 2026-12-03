@@ -20,7 +20,7 @@ artifacts:
     title: Attribution of pinned and synthetic traces, graded on fresh draws
   - id: tr3.profile
     lane: F
-    title: A profile of the pinned vLLM on your GPU, with an attribution report and two toggled pairs
+    title: A profile of vLLM on your GPU, with an attribution report and two toggled pairs
 worlds: [trace-room-trace]        # the notional-machine cards it uses, as content/cards/<id>.md
 prereqs: [ks:T0.L6, ks:T4.L3, tr2]
 pins: [vllm, sglang, torch, nsys, perfetto, qwen3-0.6b]

@@ -63,6 +63,7 @@ describe('the readouts are the state, recounted', () => {
     const rules = (needed: number) => copyOf({ ...S.level('gap', 1000), needed } as HuntLevel, GAP_WORD).passRule
     expect(rules(1)).toContain('each of 1 new step,')
     expect(rules(3)).toContain('each of 3 new steps,')
+    expect(copyOf({ ...S.level('attribute', 1000), graded: false } as HuntLevel, GAP_WORD).practiceRule).toContain('The kernels that the GPU runs arrive marked.')
   })
 })
 

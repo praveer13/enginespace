@@ -279,7 +279,7 @@ export const CATALOG: readonly GenFace[] = [
   },
   {
     id: 'tr3.floor',
-    version: 1,
+    version: 2,
     title: 'The least time of a decode step',
     kcs: ['tr3.step-floor'],
     variants: [
@@ -330,7 +330,7 @@ export const CATALOG: readonly GenFace[] = [
   },
   {
     id: 'tr3.which-category',
-    version: 1,
+    version: 2,
     title: "The category of a step's time",
     kcs: ['tr3.partition'],
     variants: [
