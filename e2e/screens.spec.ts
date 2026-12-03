@@ -34,6 +34,14 @@ test("TR0's routes are among the routes checked above, all five lessons included
   expect(ROUTES, 'TR0 routes in the list of checked routes').toEqual(expect.arrayContaining(TR0_ROUTES))
 })
 
+/** TR3 end to end (W2b-T112): its module page, each of its six lessons, the Trace attribution game and the trace room. */
+const TR3_ROUTES = [...LESSONS.filter((lesson) => lesson.module === 'tr3').map((lesson) => lesson.route), '/m/tr3', '/play/gap-hunt', '/trace-room']
+
+test("TR3's routes are among the routes checked above, all six lessons included", () => {
+  expect(LESSONS.filter((lesson) => lesson.module === 'tr3'), 'the TR3 lessons of the compiled map').toHaveLength(6)
+  expect(ROUTES, 'TR3 routes in the list of checked routes').toEqual(expect.arrayContaining(TR3_ROUTES))
+})
+
 test.describe('every route holds the checks of REDESIGN 5.2', () => {
   for (const route of ROUTES) {
     test(`${route}`, async ({ page, context }) => {
