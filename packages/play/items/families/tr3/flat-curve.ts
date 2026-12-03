@@ -171,7 +171,7 @@ function factorSteps(scene: Scene): Step[] {
   const factor = scene.lengths[flatUntil] / scene.lengths[0]
   return [
     { text: FACTOR_RULE },
-    { text: rich('Row ', num(flatUntil + 1, { tag: 'derived' }), ' of ', num(n, { tag: 'synthetic' }), ' is the last that stays within the first row\'s latency; the next row is not flat.') },
+    { text: rich('Row ', num(flatUntil + 1, { tag: 'derived' }), ' of ', num(n, { tag: 'synthetic' }), flatUntil + 1 < n ? ' is the last that stays within the first row\'s latency; the next row is not flat.' : ' stays within the first row\'s latency; every row is flat.') },
     { text: rich('The prompt grew from ', num(scene.lengths[0], { unit: 'tokens', tag: 'synthetic' }), ' to ', num(scene.lengths[flatUntil], { unit: 'tokens', tag: 'synthetic' }), '.'), result: num(factor, { unit: 'x', tag: 'derived' }) },
   ]
 }

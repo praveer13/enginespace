@@ -56,7 +56,7 @@ export interface LabStub {
 export const LAB_STUBS: Readonly<Record<string, LabStub>> = {
   'kv-publisher': { module: 'tr5b', lane: 'B', handIn: 'Publisher conformance tests on your Rust module' },
   'tr1.fork': { module: 'tr1', lane: 'F', handIn: 'A nano-vllm fork that emits a span for every stage of your own map' },
-  'tr3.profile': { module: 'tr3', lane: 'F', handIn: 'A profile of the pinned vLLM on your GPU, with an attribution report and two toggled pairs' },
+  'tr3.profile': { module: 'tr3', lane: 'F', handIn: 'A profile of vLLM on your GPU, with an attribution report and two toggled pairs' },
   'tr4.sweep': { module: 'tr4', lane: 'F', handIn: 'Backend sweeps on your GPU: correctness against a full-precision reference, and timings with intervals' },
   'tr5b.connector': { module: 'tr5b', lane: 'F', handIn: 'A toy connector in the pinned vLLM that round-trips KV byte for byte' },
   'tr6.proposer': { module: 'tr6', lane: 'F', handIn: 'A proposer in the pinned vLLM' },

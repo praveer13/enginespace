@@ -23,7 +23,7 @@ import { attributeUs, CATEGORIES, categoryUs, drawWindow, EXACT, placeEntries, s
 import type { Entry, WindowScene } from './kit'
 
 const FAMILY = 'tr3.which-category'
-const VERSION = 1
+const VERSION = 2
 const KC = 'tr3.partition'
 
 const VARIANTS: readonly VariantSpec[] = [
@@ -176,9 +176,13 @@ function entriesFor(s: Scene): Entry[] {
     const slug = `${category === 'both-idle' ? 'both-idle' : category === 'cpu-gap' ? 'cpu-gap' : category}-taken`
     const why =
       category === 'cpu-gap'
-        ? rich(WORDS[category].term, ' needs the GPU idle, and here it is not: what runs, or does not run, on it settles the category before the main thread does.')
+        ? right === 'both-idle'
+          ? rich(WORDS[category].term, ' needs the main thread busy while the GPU is idle, and here both are idle.')
+          : rich(WORDS[category].term, ' needs the GPU idle, and here it is not: what runs, or does not run, on it settles the category before the main thread does.')
         : category === 'both-idle'
-          ? rich(WORDS[category].term, ' needs the main thread idle as well, and the stretch does not fit that.')
+          ? right === 'cpu-gap'
+            ? rich(WORDS[category].term, ' needs the main thread idle as well, and here the main thread is busy.')
+            : rich(WORDS[category].term, ' needs the GPU idle as well, and here work runs on it.')
           : category === 'kernel'
             ? rich(WORDS[category].term, ' needs a kernel running on some stream across the stretch, and none does.')
             : rich(WORDS[category].term, ' needs a copy running with no kernel beside it, and the stretch is not that.')

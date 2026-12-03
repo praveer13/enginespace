@@ -38,7 +38,7 @@ SGLang's guide notes that these detailed step labels behave identically in eager
 
 ## Closing TR3 in the browser
 
-With all six lessons complete, open Trace attribution (`/play/gap-hunt`) and run the **Attribute** level in **Prove** mode (with your coding agent closed) on three fresh steps to put your `proved` event on record.
+With all six lessons complete, open [Trace attribution](/play/gap-hunt), pick **Every nanosecond** (`attribute`), and run it graded or in **Prove** mode (with your coding agent closed) on three fresh steps to put your `proved` event on record.
 
 > **Check start_step vs delay_iterations.** vLLM's `delay_iterations` skips that many worker steps after `/start_profile`; SGLang's `start_step` is an inclusive step index. Always verify which step index your window starts on before comparing two engines.
 

@@ -30,7 +30,7 @@ import { ARITHMETIC } from '../tr6/kit'
 import { derived, workedPart } from './kit'
 
 const FAMILY = 'tr3.floor'
-const VERSION = 1
+const VERSION = 2
 const KC = 'tr3.step-floor'
 
 const VARIANTS: readonly VariantSpec[] = [
@@ -190,7 +190,7 @@ function stepsOf(scene: Scene, variant: VariantId, level: Level): Step[] {
   if (variant === 'kv-part') {
     return [
       rule,
-      { text: rich('The KV cache holds ', num(scene.kvPerToken, { unit: 'bytes', tag: 'derived' }), ' for each token of context, for each of ', num(scene.batch, { tag: 'synthetic', unit: scene.batch === 1 ? 'request' : 'requests' }), ' at ', num(scene.ctx, { unit: 'tokens', tag: 'synthetic' }), '.'), result: gb(kvBytes(scene)) },
+      { text: rich('The KV cache holds ', num(scene.kvPerToken, { unit: 'bytes', tag: scene.model === 'qwen3-0.6b' ? 'derived' : 'synthetic' }), ' for each token of context, for each of ', num(scene.batch, { tag: 'synthetic', unit: scene.batch === 1 ? 'request' : 'requests' }), ' at ', num(scene.ctx, { unit: 'tokens', tag: 'synthetic' }), '.'), result: gb(kvBytes(scene)) },
       { text: rich('Those bytes over ', num(scene.gpu.gbps, { unit: 'GB/s', tag: scene.gpu.tag }), ' take this long.'), result: derived(key, 'µs', 0) },
     ]
   }
