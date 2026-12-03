@@ -258,7 +258,7 @@ describe("TR0 lesson 2: the three-d run's numbers are the model's, and the syncs
   })
 
   test("each call that the lesson lists is a row of the family's rule table, under the heading its row says, with the claims of that row", () => {
-    const byLine: Readonly<Record<string, string>> = { 'n = x.item()': 'item', 'ids = x.tolist()': 'tolist', 'small = x.cpu()': 'cpu', 'torch.cuda.synchronize()': 'synchronize', 'y = x.sum()': 'sum', 'z = x @ w': 'matmul', 'v = x.view(-1)': 'view' }
+    const byLine: Readonly<Record<string, string>> = { 'n = x.sum().item()': 'item', 'ids = x.tolist()': 'tolist', 'small = x.cpu()': 'cpu', 'torch.cuda.synchronize()': 'synchronize', 'y = x.sum()': 'sum', 'z = x @ w': 'matmul', 'v = x.view(-1)': 'view' }
     const items = lesson2.split('\n').flatMap((line) => {
       const m = /^- `([^`]+)`\. (.*)$/.exec(line)
       return m === null ? [] : [{ line: m[1], text: m[2] }]
@@ -424,9 +424,9 @@ describe("TR0 lesson 5: the engine's code is read at its pin, and the arithmetic
       ['spec_decode/rejection_sampler_utils.py', 'vllm.mrv2.rejection-sampler-lines'],
     ] as const
     for (const [file, claim] of rows) {
-      const line = lesson5.split('\n').find((candidate) => candidate.startsWith(`- \`${file}\`, `)) ?? ''
+      const line = lesson5.split('\n').find((candidate) => candidate.startsWith(`| \`${file}\` | `)) ?? ''
       const length = Number(claimValue(claim))
-      expect([file, line.startsWith(`- \`${file}\`, ${length.toLocaleString('en-US')} lines [measured]: `)]).toEqual([file, true])
+      expect([file, length > 0, line.startsWith(`| \`${file}\` | {{claim:${claim}}} | `)]).toEqual([file, true, true])
       expect([file, lesson5.includes(`{{claim:${claim}}}`)]).toEqual([file, true])
     }
     // 2 + 1 + 2 + 7 + 6: the kernels of each file, as the claims count them, and the seven that ran and the eleven that did not.
@@ -476,6 +476,15 @@ describe('the five lessons, together', () => {
 })
 
 describe('the TR0 module page', () => {
+  test('the page no longer carries the temporary L3/L5 Tests note, and holds no task id and no KC id', () => {
+    const page = read(MODULE_FILE).replace(/^---\n[\s\S]*?\n---\n/, '').replace(/:::[a-z-]+\n[\s\S]*?\n:::/g, '')
+    expect(page).not.toContain('their own questions are being written')
+    const kcs = [...read('tests/fixtures/schema/kc-graph.yaml').matchAll(/^- id: (\S+)/gm)].map((match) => match[1]).filter((id) => id.startsWith('tr0.'))
+    expect(kcs.length).toBeGreaterThan(0)
+    for (const kc of kcs) expect(page).not.toContain(kc)
+    expect(page).not.toMatch(/\bW\d[a-z]?[-\w]*-T\d+\b|\bT\d{2,3}\b|\bD-\d{3}\b|\bO-\d+\b/)
+  })
+
   test('says that TR0 helps before TR1 and locks nothing', () => {
     // The second of the two sentences the page sets under the title.
     const [first] = paragraphs(moduleText)

@@ -75,6 +75,11 @@ export type Command =
   | { readonly t: 'remove' }
   | { readonly t: 'cancel' }
   | { readonly t: 'activate'; readonly id: number }
+  /**
+   * The host's marks replace the viewer's: a game's session owns them (GAMES.md §6, "Controls"), and the viewer draws what it holds. The mark
+   * that was active stays active where a mark with the same edges is still there.
+   */
+  | { readonly t: 'sync'; readonly notes: Annotations }
 
 export interface Setup {
   /** The window to open on. Default: the first step, with a margin. */
@@ -222,6 +227,12 @@ export function reduce(state: TapeState, command: Command, index: TraceIndex, op
     case 'cancel': {
       if (state.pending !== null) return say({ ...state, pending: null }, 'Mark cancelled.')
       return state.active === null ? state : { ...state, active: null }
+    }
+    case 'sync': {
+      if (command.notes === state.notes) return state
+      const was = state.notes.marks.find((m) => m.id === state.active)
+      const same = was === undefined ? undefined : command.notes.marks.find((m) => m.fromNs === was.fromNs && m.toNs === was.toNs)
+      return { ...state, notes: command.notes, active: same?.id ?? null }
     }
     case 'activate': {
       const mark = state.notes.marks.find((m) => m.id === command.id)

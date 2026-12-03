@@ -40,7 +40,7 @@ The browser part is four lessons and a game, and none of it needs a GPU.
 3. The tools' defaults, flag by flag: vllm bench serve and sglang.bench_serving.
 4. Replay a trace in time, not just in shape, and name your goodput's denominator.
 
-The game is Broken benchmark (`broken-bench`). It has four levels: From due time, Warm-up cut, p99 interval and Five reports. In each, a seeded report went wrong in one way, and you name the flaw and write down the p99 it should have had, with the range you stand behind. Every log in it is synthetic, drawn by the course's simulator and labelled as such. The real tools and the real engine are the judge. Each lesson ends in a Test on fresh numbers, so recognizing last time's answer earns nothing.
+The game is Broken benchmark. It has four levels: From due time, Warm-up cut, p99 interval and Five reports. In each, a seeded report went wrong in one way, and you name the flaw and write down the p99 it should have had, with the range you stand behind. Every log in it is synthetic, drawn by the course's simulator and labelled as such. The real tools and the real engine are the judge. Each lesson ends in a Test on fresh numbers, so recognizing last time's answer earns nothing.
 
 ## The part that needs a GPU
 

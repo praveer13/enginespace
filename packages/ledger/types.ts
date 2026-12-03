@@ -42,8 +42,9 @@ export type Json = null | boolean | number | string | Json[] | { [key: string]: 
  * 1  every graded kind stored its `score`, `ok` and `provenance`; a `receipt` event also stored a verdict for each check.
  * 2  a `receipt` event stores none of them: what a receipt is worth is worked out when the ledger is read, from the receipt and its report
  *    (A§8.5 rule 10). A ledger of version 1 is read as it is: the fields that its receipt events hold are kept in the file and never read.
+ * 3  a `play` event may hold `data.left`, the instant a run began that was left before its end. A ledger of version 2 holds none and is read as it is.
  */
-export const SCHEMA_VERSION = 2
+export const SCHEMA_VERSION = 3
 /** The envelope's `v`. */
 export const EVENT_VERSION = 1
 /** The `schema` field of an export file (A§7.5). */
@@ -145,15 +146,23 @@ export interface PredictData {
   unit?: string
 }
 
-/** `item:gen/<family>/<variant>`: the learner's answer. The key is computed at grade time and stored nowhere (A§1 I3). */
+/** `item:gen/<family>/<variant>`: the learner's answer, and optionally the lesson it was answered in. The key is computed at grade time and stored nowhere (A§1 I3). */
 export interface ItemData {
   answer: Json
+  /** The lesson id (`tr0.l1`, etc.) when answered inside a lesson, so a family shared by several lessons stays with that lesson. */
+  lesson?: string
 }
 
 /** `play:<game>/<level>`: the action log, compressed, and its hash. The seed and `rev` ride on the envelope (A§6.3). */
 export interface PlayData {
   actions: string
   actionsSha256: Sha256
+  /**
+   * Set when the run was left before its end (a reload, the page closed, Leave Prove mode, a second tab that found the open record lapsed): the
+   * instant it began. The log holds the actions taken, `[]` when the writer knew none, and the grade is a miss. A reader that counts runs,
+   * best scores or a lesson's Run leaves these out (src/evidence/left.ts).
+   */
+  left?: IsoInstant
 }
 
 /** One check of a forge run (kernelspace's `LabCheckDetail`). */

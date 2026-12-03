@@ -188,6 +188,8 @@ describe('the app build', () => {
     // game's record.
     // or Prove mode's panel and run (src/prove/ProveSession.tsx, W2b-T42), which a game's page loads only with `?mode=prove`, because it brings
     // the ledger's reading of the Prove window.
+    // or the writer of a run left before its end (src/games/kit/left.ts, W2b-T78), which the frame loads for a graded run on a page with a ledger,
+    // and Prove mode loads, so that no game's page carries it.
     // or a graded lab's page (src/labs/GradedLabPage.tsx, W2b-T30), which the Lab page loads on demand for a lab of lane L or F that has one, as it
     // loads a forge lab's, so that the forge labs and the stubs never carry it.
     // or "Defend your receipt" (src/receipts/defend/Defend.tsx, W2b-T50), which a receipt's page loads only for a receipt of a stage that can be
@@ -197,7 +199,7 @@ describe('the app build', () => {
       .filter(([key, chunk]) => chunk.isDynamicEntry && chunk.src !== undefined && !key.startsWith(CONTENT))
       .map(([key]) => key)
     const onDemand =
-      /^(packages\/play\/[^/]+\/game\.ts|packages\/play\/items\/families\/(?:tr[0-8][ab]?|capstone)\/[a-z0-9-]+\.ts|src\/games\/[^/]+\/[A-Za-z0-9]+\.tsx|src\/games\/[^/]+\/record\.ts|src\/scene\/[\w/-]+\.tsx?|src\/forge\/ForgeLabPage\.tsx|src\/labs\/GradedLabPage\.tsx|src\/items\/Attempt\.tsx|src\/map\/dueCount\.ts|src\/content\/render\/(?:GameEmbed\.tsx|reveal\.ts|Predict\.tsx|LessonLedger\.tsx|levels\.ts|Dock\.tsx|ShowOnMachine\.tsx|TraceTape\.tsx)|src\/items\/ItemBlock\.tsx|packages\/play\/predictions\/(?:commit-)?tr[0-8][ab]?\.ts|src\/trace\/TraceView\.tsx|src\/route-change\.ts|src\/prove\/ProveSession\.tsx|src\/receipts\/defend\/Defend\.tsx|node_modules\/three\/examples\/jsm\/[\w/-]+\.js)$/
+      /^(packages\/play\/[^/]+\/game\.ts|packages\/play\/items\/families\/(?:tr[0-8][ab]?|capstone)\/[a-z0-9-]+\.ts|src\/games\/[^/]+\/[A-Za-z0-9]+\.tsx|src\/games\/[^/]+\/record\.ts|src\/scene\/[\w/-]+\.tsx?|src\/forge\/ForgeLabPage\.tsx|src\/labs\/GradedLabPage\.tsx|src\/items\/Attempt\.tsx|src\/map\/dueCount\.ts|src\/content\/render\/(?:GameEmbed\.tsx|reveal\.ts|Predict\.tsx|LessonLedger\.tsx|levels\.ts|Dock\.tsx|ShowOnMachine\.tsx|TraceTape\.tsx)|src\/items\/ItemBlock\.tsx|packages\/play\/predictions\/(?:commit-)?tr[0-8][ab]?\.ts|src\/trace\/(?:TraceView|SpecimenPage)\.tsx|src\/route-change\.ts|src\/prove\/ProveSession\.tsx|src\/games\/kit\/left\.ts|src\/receipts\/defend\/Defend\.tsx|node_modules\/three\/examples\/jsm\/[\w/-]+\.js)$/
     expect(named.filter((key) => !pages.includes(key) && !onDemand.test(key))).toEqual([])
   })
 
@@ -272,7 +274,7 @@ describe('the app build', () => {
       readdirSync(path.join(root, CONTENT, folder))
         .filter((file) => file.endsWith('.json'))
         .map((file) => `${CONTENT}${folder}${file}`)
-    const expected = [`${CONTENT}index.json`, `${CONTENT}lesson-index.json`, `${CONTENT}map.json`, ...compiled('modules/'), ...compiled('lessons/'), ...compiled('cards/')]
+    const expected = [`${CONTENT}index.json`, `${CONTENT}kc-descriptions.json`, `${CONTENT}lesson-index.json`, `${CONTENT}map.json`, ...compiled('modules/'), ...compiled('lessons/'), ...compiled('cards/')]
     const content = Object.entries(app.manifest).filter(([key]) => key.startsWith(CONTENT))
     expect(content.map(([key]) => key).sort()).toEqual(expected.sort())
     expect(content.length).toBeGreaterThanOrEqual(5) // the index, the lesson index, the map, the sample module and lesson, and a card

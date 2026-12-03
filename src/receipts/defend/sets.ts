@@ -35,6 +35,8 @@ export interface DefendSet<T> {
   context(value: T): string
   /** The question, in words. */
   ask(question: DefendQuestion, value: T): string
+  /** A rule stated once over the revealed answers, rather than repeated under every question. */
+  readonly rule?: string
   reveal(question: DefendQuestion, value: T): Reveal
 }
 
@@ -89,6 +91,7 @@ export const TR0_SET: DefendSet<Tr0Value> = {
   none: 'Your run recorded no tensor at any of the five points, so there is nothing to ask about. The grader reads each point from a module named as the checkpoint names it: `embed_tokens`, `layers.0.self_attn`, `layers.0.mlp`, `norm` and `lm_head`.',
   context: (value) => callWords(value.stage),
   ask: (question) => `${question.asks === 'shape' ? 'What was the shape' : 'What were the strides'} of ${POINT_WORDS[question.point]}?`,
+  rule: 'For a contiguous tensor, each stride is the product of the sizes after its dimension, so one step along the last dimension moves one element.',
   reveal(question, value) {
     const point = pointOf(value, question.point)
     if (point === undefined) return { recorded: 'Nothing was recorded at this point.', lines: [] }
@@ -98,10 +101,9 @@ export const TR0_SET: DefendSet<Tr0Value> = {
     const strides = tuple(work.contiguous.map((step) => step.stride))
     const worked = steps.some((step, at) => step !== String(work.contiguous[at].stride)) ? `(${steps.join(', ')}) = ${strides}` : strides
     const lines = [
-      `A contiguous tensor of shape ${tuple(work.shape)} has strides ${worked}: each stride is the product of the sizes after its dimension, so one step along the last dimension moves one element.`,
       work.isContiguous
-        ? 'Your run\'s strides are those, so the tensor was contiguous: its elements sat in the buffer row by row.'
-        : 'Your run\'s strides are not those, so the tensor was not contiguous: it was a view that reads its buffer in another order.',
+        ? `Contiguous strides for ${tuple(work.shape)} are ${worked}: your run's strides match, so the tensor sat in its buffer row by row.`
+        : `Contiguous strides for ${tuple(work.shape)} are ${worked}: your run's strides differ, so it was a non-contiguous view.`,
     ]
     // A size-1 dimension's stride moves no element, so a record may hold any stride there and still be contiguous: said only where it does.
     if (work.shape.some((size, dim) => size === 1 && work.strides[dim] !== work.contiguous[dim].stride)) {

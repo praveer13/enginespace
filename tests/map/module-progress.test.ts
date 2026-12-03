@@ -67,9 +67,9 @@ describe('the four rows under the lessons', () => {
   })
 
   test('a game that is not published is its name and "not published yet", and never a link', () => {
-    const html = render(h(Rows, { ...props, games: ['gap-hunt'] }))
-    expect(html).not.toContain('href="/play/gap-hunt"')
-    expect(textOf(html)).toContain(`Trace attribution: ${MODULE.waiting}`)
+    const html = render(h(Rows, { ...props, games: ['switchyard'] }))
+    expect(html).not.toContain('href="/play/switchyard"')
+    expect(textOf(html)).toContain(`KV offload: ${MODULE.waiting}`)
   })
 
   test('a module with no game has no Game row', () => {

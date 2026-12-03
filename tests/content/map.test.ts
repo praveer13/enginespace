@@ -59,12 +59,13 @@ describe('map.json', () => {
   })
 
   test('lists every KC of the graph with its module, its edges and its planned task, in the graph\'s order', () => {
+    const descriptions = JSON.parse(output(sample, 'src/content/generated/kc-descriptions.json')) as Record<string, string>
     expect(map.kcs.map((kc) => kc.id)).toEqual(graph.map((kc) => kc.id))
     for (const [index, kc] of graph.entries()) {
       const made = map.kcs[index]
       expect(made.module).toBe(kc.id.startsWith('cap.') ? 'capstone' : kc.id.slice(0, kc.id.indexOf('.')))
       expect(made.requires).toEqual(kc.requires)
-      expect(made.description).toBe(kc.description)
+      expect(descriptions[kc.id]).toBe(kc.description)
       expect(made.threshold).toBe(kc.threshold)
       expect(made.planned).toBe(kc.planned)
     }
@@ -80,9 +81,9 @@ describe('map.json', () => {
     expect(map.refs).toEqual({ 'predict:tr2.l0#tr2.l0.p1': ['tr2.async-overlap'] })
   })
 
-  test('has a KC graph that is the five modules the plan writes in W1 and TR0, whose design wrote its KCs ahead of its lessons (W2b-T26), and nothing for the modules that come later', () => {
+  test('has a KC graph that is the five modules the plan writes in W1, and TR0 and TR3, whose designs wrote their KCs ahead of their lessons (W2b-T26, W2b-T96), and nothing for the modules that come later', () => {
     const withKcs = map.modules.filter((module) => module.kcs.length > 0).map((module) => module.id)
-    expect(withKcs).toEqual(['tr0', 'tr1', 'tr2', 'tr5a', 'tr6', 'tr8'])
+    expect(withKcs).toEqual(['tr0', 'tr1', 'tr2', 'tr3', 'tr5a', 'tr6', 'tr8'])
   })
 })
 
@@ -94,13 +95,13 @@ describe('a module that is written gives its own prerequisites, artifacts and la
   })
 
   test('a planned module shows what course.yaml holds, and no labs', () => {
-    const tr3 = map.modules.find((module) => module.id === 'tr3')
-    expect(tr3?.prereqs).toEqual(['ks:T0.L6', 'ks:T4.L3', 'tr2'])
-    expect(tr3?.artifacts.map((artifact) => [artifact.id, artifact.lane])).toEqual([
-      ['gap-hunt', 'B'],
-      ['tr3.profile', 'F'],
+    const tr4 = map.modules.find((module) => module.id === 'tr4')
+    expect(tr4?.prereqs).toEqual(['ks:T4.L6', 'ks:T5.L5', 'tr0', 'tr2'])
+    expect(tr4?.artifacts.map((artifact) => [artifact.id, artifact.lane])).toEqual([
+      ['dispatch', 'B'],
+      ['tr4.sweep', 'F'],
     ])
-    expect(tr3?.labs).toEqual([])
+    expect(tr4?.labs).toEqual([])
   })
 
   test('the module\'s file wins over course.yaml, and course.yaml\'s prerequisites for a written module are then ignored', () => {

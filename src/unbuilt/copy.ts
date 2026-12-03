@@ -27,7 +27,7 @@ export const UNBUILT = {
     lead: 'Read engine traces beside the seeded step-loop world, and hunt for the gaps. A trace without a real capture behind it is labelled synthetic.',
     heading: 'What it will hold',
     holds: [
-      'The pinned traces and the synthetic ones, each with its card.',
+      'The captured engine traces and the synthetic ones, each with its card.',
       'Trace attribution: find the gap, mark the spans and name the cause.',
       'On a phone, the marking is done from a list, and it counts the same.',
     ],
@@ -56,7 +56,7 @@ export interface LabStub {
 export const LAB_STUBS: Readonly<Record<string, LabStub>> = {
   'kv-publisher': { module: 'tr5b', lane: 'B', handIn: 'Publisher conformance tests on your Rust module' },
   'tr1.fork': { module: 'tr1', lane: 'F', handIn: 'A nano-vllm fork that emits a span for every stage of your own map' },
-  'tr3.profile': { module: 'tr3', lane: 'F', handIn: 'A profile of the pinned vLLM on your GPU, with an attribution report and two toggled pairs' },
+  'tr3.profile': { module: 'tr3', lane: 'F', handIn: 'A profile of vLLM on your GPU, with an attribution report and two toggled pairs' },
   'tr4.sweep': { module: 'tr4', lane: 'F', handIn: 'Backend sweeps on your GPU: correctness against a full-precision reference, and timings with intervals' },
   'tr5b.connector': { module: 'tr5b', lane: 'F', handIn: 'A toy connector in the pinned vLLM that round-trips KV byte for byte' },
   'tr6.proposer': { module: 'tr6', lane: 'F', handIn: 'A proposer in the pinned vLLM' },
@@ -85,7 +85,7 @@ export const LAB_HOLDS = {
 /** The sentence a stub page of a lab that runs on the learner's own machine says, with the words of its link: the words come before and after it. */
 export const LAB_LOCAL = {
   before: 'This lab runs on your own machine. Get its challenge and bring its receipt file back on ',
-  link: 'GPU lab results',
+  link: 'Lab results',
   after: '.',
 } as const
 

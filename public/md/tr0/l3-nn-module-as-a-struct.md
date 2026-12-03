@@ -106,11 +106,13 @@ The rotation's row follows from its angles, which come from each token's positio
 
 ## Exit check
 
-Three questions on new tensors: two ask for a stride after the reshapes of attention, as this lesson's query table did, and one asks what a chain of calls does, as the first two lessons did.
+Three questions on new model configurations: one on a checkpoint tensor's rows or element count, one on the strides or attention scores of a decoder layer, and one on rotary positions or the causal mask with a KV cache.
 
-> **Practice.** Items from the generator family `tr0.strides-of`, level `2`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.module-as-struct`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
-> **Practice.** Items from the generator family `tr0.view-or-copy`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.decoder-forward`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+
+> **Test.** Items from the generator family `tr0.kv-cache-contract`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
 ## Claims cited
 

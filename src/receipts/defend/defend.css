@@ -144,6 +144,24 @@
   gap: var(--es-space-3);
 }
 
+.es-defend__start {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--es-space-2) var(--es-space-4);
+}
+
+.es-defend__reason {
+  margin: 0;
+  color: var(--es-text-2);
+  font-size: var(--es-size-note);
+  line-height: 1.45;
+}
+
+.es-defend__rule {
+  font-weight: 400;
+}
+
 .es-defend__reveal {
   display: flex;
   flex-direction: column;

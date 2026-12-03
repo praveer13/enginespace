@@ -187,8 +187,8 @@ test.describe('Course', () => {
     await withSettings(context, { view3d: false })
     await open(page, '/map')
     await readTheLedger(page)
-    // TR0 is published (its first lesson), before the course's start; TR3, TR4 and the capstone are not.
-    for (const module of ['tr3', 'tr4', 'capstone']) {
+    // TR0 and TR3 are published; TR4 and the capstone are not.
+    for (const module of ['tr4', 'capstone']) {
       const planned = row(page, module)
       await expect(planned).toContainText('Not published yet')
       await expect(planned.locator('h3 a')).toHaveCount(0)
@@ -448,8 +448,8 @@ test.describe('a page that is not published yet', () => {
         // A browser without storage keeps the way on of an empty ledger.
       }
     })
-    // /changes was on this list while it was unbuilt; it is the Sources and changes page now and is no longer unpublished.
-    for (const route of ['/trace-room', '/labs/tr8.replay']) {
+    // /changes and /trace-room were on this list while unbuilt; both are published now.
+    for (const route of ['/labs/tr8.replay']) {
       await open(page, route)
       await expect(page.getByText('Not published yet')).toBeVisible()
       await expect(page.getByText(/\bW\d(-T\d+)?\b|Arriving with|Not built yet/)).toHaveCount(0)

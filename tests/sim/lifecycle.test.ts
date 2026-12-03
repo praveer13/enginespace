@@ -83,7 +83,7 @@ describe('the engines and their pins', () => {
     expect(LIFECYCLE_CARD_ID).toBe('lifecycle')
     const card = readFileSync(path.join(root, 'content/cards/lifecycle.md'), 'utf8')
     expect(card).toContain(`id: ${LIFECYCLE_CARD_ID}\n`)
-    expect(card).toContain('packages/sim/lifecycle')
+    expect(card).toContain('The notional machine behind')
   })
 })
 

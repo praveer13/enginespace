@@ -227,6 +227,8 @@ export interface ModuleKitSpec {
    * has none.
    */
   readonly toCome?: { readonly kcs: readonly string[]; readonly claims: readonly string[] }
+  /** Whether the module's browser lessons may include synthetic `:::trace` blocks (TR3). */
+  readonly allowSyntheticTraces?: boolean
 }
 
 const SEEDS = 6
@@ -376,10 +378,15 @@ export function moduleKit(spec: ModuleKitSpec): void {
       expect(moduleText).not.toMatch(/\b(?:W\d+[a-z]?-T\d+|R-T\d+|D-\d{2,3}|O-\d+|ASSESSMENT)\b|\bW2\b/)
     })
 
-    test('the lessons are browser lessons: lane B, with no trace, and a lab among them is a lab of the browser', () => {
+    test('the lessons are browser lessons: lane B, with no trace (unless synthetic traces are allowed), and a lab among them is a lab of the browser', () => {
       for (const { lesson } of lessons) {
         expect([lesson.id, lesson.lanes]).toEqual([lesson.id, ['B']])
-        expect([lesson.id, lesson.blocks.filter((b) => b.type === 'trace').length]).toEqual([lesson.id, 0])
+        const traces = lesson.blocks.filter((b) => b.type === 'trace')
+        if (spec.allowSyntheticTraces === true) {
+          for (const block of traces) expect([lesson.id, block.id, block.seed !== undefined]).toEqual([lesson.id, block.id, true])
+        } else {
+          expect([lesson.id, traces.length]).toEqual([lesson.id, 0])
+        }
         for (const block of lesson.blocks) if (block.type === 'lab') expect([lesson.id, block.id, block.lane]).toEqual([lesson.id, block.id, 'B'])
       }
     })

@@ -15,7 +15,7 @@ import { PR_ROUTES, W1_LEVEL_PAGES, W1_ROUTES, W2_ROUTES } from './routes'
 import { amberByScroll, copyProblems, FIRST_VISIT, LESSONS, stuck, wayOnProblems } from './support/screens'
 import { clipped, expect, open, quiet, test, withSettings } from './support/site'
 
-/** The routes of e2e/routes.ts, and every lesson and module the course has built (the lessons table of the compiled map): all 27 lessons, not a sample. */
+/** The routes of e2e/routes.ts, and every lesson and module the course has built (the lessons table of the compiled map): every lesson the course has built (32 at this writing), not a sample. */
 const ROUTES = [...new Set([...PR_ROUTES, ...W1_ROUTES, ...W2_ROUTES, ...W1_LEVEL_PAGES, ...LESSONS.map((lesson) => lesson.route), ...LESSONS.map((lesson) => `/m/${lesson.module}`)])]
 
 /** The widths of the reflow check (WCAG 1.4.10 names 320), at a height that a phone has. */
@@ -32,6 +32,14 @@ const TR0_ROUTES = [...LESSONS.filter((lesson) => lesson.module === 'tr0').map((
 test("TR0's routes are among the routes checked above, all five lessons included", () => {
   expect(LESSONS.filter((lesson) => lesson.module === 'tr0'), 'the TR0 lessons of the compiled map').toHaveLength(5)
   expect(ROUTES, 'TR0 routes in the list of checked routes').toEqual(expect.arrayContaining(TR0_ROUTES))
+})
+
+/** TR3 end to end (W2b-T112): its module page, each of its six lessons, the Trace attribution game and the trace room. */
+const TR3_ROUTES = [...LESSONS.filter((lesson) => lesson.module === 'tr3').map((lesson) => lesson.route), '/m/tr3', '/play/gap-hunt', '/trace-room']
+
+test("TR3's routes are among the routes checked above, all six lessons included", () => {
+  expect(LESSONS.filter((lesson) => lesson.module === 'tr3'), 'the TR3 lessons of the compiled map').toHaveLength(6)
+  expect(ROUTES, 'TR3 routes in the list of checked routes').toEqual(expect.arrayContaining(TR3_ROUTES))
 })
 
 test.describe('every route holds the checks of REDESIGN 5.2', () => {

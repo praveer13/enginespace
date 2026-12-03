@@ -2,7 +2,7 @@ import { Link } from 'react-router'
 import type { IndexModule, MapLesson, MapModule } from '@es/schema'
 import { Icon } from '@/design/components/Glyph'
 import { TextLink } from '@/design/components/TextLink'
-import { kernelspaceUrl } from '@/content/render/model'
+import { kernelspaceTitle, kernelspaceUrl } from '@/content/render/model'
 import type { ModuleProgress } from '@/progress/derive'
 import { needsWords as lanesWords } from '@/progress/next'
 import type { LessonState, Step } from '@/progress/next'
@@ -47,7 +47,8 @@ function BuildsOn({ prereqs }: { prereqs: readonly string[] }) {
           <span key="ks" className="es-course__group">
             {MAP.kernelspace}{' '}
             {lessons.map((lesson, at) => {
-              const label = lesson.replace(/^ks:/, '')
+              const title = kernelspaceTitle(lesson, true)
+              const label = title === null ? lesson.replace(/^ks:/, '') : `“${title}”`
               const url = kernelspaceUrl(lesson)
               return (
                 <span key={lesson}>
@@ -147,7 +148,10 @@ export function Stop({ module, detail, lessons, states, progress, ready, here, s
             heading
           )}
         </h3>
-        <p className="es-course__needs">{needsWords(module, MAP.needs)}</p>
+        <p className="es-course__needs">
+          {lessons.some((lesson) => lesson.before === true) ? `${MAP.primer} · ` : ''}
+          {needsWords(module, MAP.needs)}
+        </p>
         {detail?.outcome === undefined ? null : (
           <p className="es-course__outcome">
             {MAP.outcome} {outcomeClause(detail.outcome)}.

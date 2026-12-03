@@ -100,7 +100,7 @@ A comparison that includes its boundary, and a coin that can be exactly zero, ke
 
 ## Exit check
 
-This lesson tests two skills: computing the chance that a drafted token is accepted, and saying why the rule leaves the output exactly the target's (`tr6.exact-acceptance`), and drawing the replacement for a rejected token from the excess of p over q, and saying what any other choice does (`tr6.residual-recovery`). The graded `exact` level draws a fresh pair of distributions, hides the live meter and takes one submission. You pass it when what goes out is exactly the target's, on three fresh pairs [estimated]. The lab, `rejection-sampler`, is the same skill in Rust, and its checks `accept`, `residual` and `pick` are this lesson's rule in whole numbers.
+This lesson tests two skills: computing the chance that a drafted token is accepted, and saying why the rule leaves the output exactly the target's, and drawing the replacement for a rejected token from the excess of p over q, and saying what any other choice does. The graded Exact recovery level draws a fresh pair of distributions, hides the live meter and takes one submission. You pass it when what goes out is exactly the target's, on three fresh pairs [estimated]. The Build the rejection sampler lab is the same skill in Rust, and its acceptance, residual and pick checks are this lesson's rule in whole numbers.
 
 > **Play.** The game `verifier`, level `exact`, in `graded` mode. It runs in the lesson. Ask the learner to play it before you discuss it: its reference run stays hidden until the debrief.
 

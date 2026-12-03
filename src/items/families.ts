@@ -11,8 +11,13 @@ import { use } from 'react'
 import type { Gen } from '@es/play/items/types'
 
 const LOADERS: Readonly<Record<string, () => Promise<Gen>>> = {
+  'tr0.decoder-forward': () => import('@es/play/items/families/tr0/decoder-forward').then((family) => family.decoderForward),
   'tr0.find-the-sync': () => import('@es/play/items/families/tr0/find-the-sync').then((family) => family.findTheSync),
   'tr0.grid-cover': () => import('@es/play/items/families/tr0/grid-cover').then((family) => family.gridCover),
+  'tr0.kv-cache-contract': () => import('@es/play/items/families/tr0/kv-cache-contract').then((family) => family.kvCacheContract),
+  'tr0.launch-grid': () => import('@es/play/items/families/tr0/launch-grid').then((family) => family.launchGrid),
+  'tr0.merged-projection': () => import('@es/play/items/families/tr0/merged-projection').then((family) => family.mergedProjection),
+  'tr0.module-as-struct': () => import('@es/play/items/families/tr0/module-as-struct').then((family) => family.moduleAsStruct),
   'tr0.strides-of': () => import('@es/play/items/families/tr0/strides-of').then((family) => family.stridesOf),
   'tr0.view-or-copy': () => import('@es/play/items/families/tr0/view-or-copy').then((family) => family.viewOrCopy),
   'tr1.request-state': () => import('@es/play/items/families/tr1/request-state').then((family) => family.requestState),
@@ -29,6 +34,14 @@ const LOADERS: Readonly<Record<string, () => Promise<Gen>>> = {
   'tr2.preempt-victim': () => import('@es/play/items/families/tr2/preempt-victim').then((family) => family.preemptVictim),
   'tr2.runner-fallback': () => import('@es/play/items/families/tr2/runner-fallback').then((family) => family.runnerFallback),
   'tr2.step-order': () => import('@es/play/items/families/tr2/step-order').then((family) => family.stepOrder),
+  'tr3.capture-window': () => import('@es/play/items/families/tr3/capture-window').then((family) => family.captureWindow),
+  'tr3.flat-curve': () => import('@es/play/items/families/tr3/flat-curve').then((family) => family.flatCurve),
+  'tr3.floor': () => import('@es/play/items/families/tr3/floor').then((family) => family.floor),
+  'tr3.gap-cause': () => import('@es/play/items/families/tr3/gap-cause').then((family) => family.gapCause),
+  'tr3.inside-a-graph': () => import('@es/play/items/families/tr3/inside-a-graph').then((family) => family.insideAGraph),
+  'tr3.launch-and-kernel': () => import('@es/play/items/families/tr3/launch-and-kernel').then((family) => family.launchAndKernel),
+  'tr3.provider-preflight': () => import('@es/play/items/families/tr3/provider-preflight').then((family) => family.providerPreflight),
+  'tr3.which-category': () => import('@es/play/items/families/tr3/which-category').then((family) => family.whichCategory),
   'tr5a.blocks-held': () => import('@es/play/items/families/tr5a/blocks-held').then((family) => family.blocksHeld),
   'tr5a.hit-length': () => import('@es/play/items/families/tr5a/hit-length').then((family) => family.hitLength),
   'tr5a.pages-for-adapter': () => import('@es/play/items/families/tr5a/pages-for-adapter').then((family) => family.pagesForAdapter),

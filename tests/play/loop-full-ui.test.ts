@@ -312,11 +312,12 @@ describe('the debrief, Compose, In production and Build this', () => {
     expect(render(h(BuildThis, { level: 'async' }))).toContain('--no-async-scheduling')
   })
 
-  test('the keys wait behind their card for the owner\'s tables, and the card names the script, the pin and the question', () => {
+  test('the keys wait behind their card in plain words with no build jargon', () => {
     const markup = render(h(KeysWaiting, null))
-    expect(markup).toContain("Waiting for the owner&#x27;s tables")
-    expect(markup).toContain('scripts/tables/vllm-dispatch.py')
-    expect(markup).toContain('Q-10')
+    expect(markup).toContain('Reference dispatch tables not recorded yet')
+    expect(markup).not.toContain('owner')
+    expect(markup).not.toContain('scripts/tables/vllm-dispatch.py')
+    expect(markup).not.toContain('Q-10')
     expect(markup).toContain('data-keys-waiting="waiting"')
     expect(markup).toContain('BatchExecutionDescriptor')
     expect(markup).toContain('has_lora')

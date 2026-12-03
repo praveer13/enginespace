@@ -39,7 +39,7 @@ TR5a has no GPU part. Its four lessons, its game and its lab are all in the brow
 
 The game is KV page pool (`pool`), and in it you are the KV allocator. It has seven levels: One KV group, Full attention and a sliding window, Choose what to evict, One page size for every group, A state group, LoRA adapters in the same pool, and The whole manager. Each step you admit a waiting request or none, choose the cached pages to evict when a request needs room, preempt a running request when one cannot grow, and load a LoRA adapter before the request that needs it is admitted. Choose what to evict, LoRA adapters in the same pool and The whole manager are graded, on new numbers. Every number in it belongs to a synthetic world, and the screen says so.
 
-The lab is `hybrid-kv`, and it is the first part of the course's third outcome in a form you can run: a hybrid KV manager with adapter pages, in six stages. It extends the optional `adapter_unified_paging` check of kernelspace's `lab 02` to a whole manager. {{claim:kv.kernelspace.lab02-adapter-check}} The stages run from `one_group` to a `gauntlet` of seeded churn, and the site drives your module with seeded operations and judges every reply, hit and event against its own reference. A lesson says which stages it prepares you for.
+The lab is Build a hybrid KV page pool, and it is the first part of the course's third outcome in a form you can run: a hybrid KV manager with adapter pages, in six stages. It extends the optional `adapter_unified_paging` check of kernelspace's `lab 02` to a whole manager. {{claim:kv.kernelspace.lab02-adapter-check}} The stages run from one KV group to a gauntlet of seeded churn, and the site drives your module with seeded operations and judges every reply, hit and event against its own reference. A lesson says which stages it prepares you for.
 
 :::lab
 id: hybrid-kv
@@ -55,7 +55,7 @@ The pinned engines are read in their source and are not run. By default the hybr
 
 ## Credit
 
-The module is browser-complete when its lesson questions, the lab `hybrid-kv` and the three graded levels `evict`, `adapters` and `manager` are credited. It is complete when a Prove-it is on record as well, taken with the agent closed. One kind of Prove-it works on your own module. You are shown a seeded list of at most 12 calls [estimated], you predict what your module replies, and the site then runs your module on the same calls and compares. The other is the `manager` level in Prove mode, on fresh seeds.
+The module is browser-complete when its lesson questions, the Build a hybrid KV page pool lab and the three graded levels (Eviction order, Adapter pages and Full hybrid manager) are credited. It is complete when a Prove-it is on record as well, taken with the agent closed. One kind of Prove-it works on your own module. You are shown a seeded list of at most 12 calls [estimated], you predict what your module replies, and the site then runs your module on the same calls and compares. The other is the Full hybrid manager level in Prove mode, on fresh seeds.
 
 :::card
 kind: notional-machine

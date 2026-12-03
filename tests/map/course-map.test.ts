@@ -71,7 +71,7 @@ describe('a row says what the module needs, in words', () => {
 
   test('says what the module builds on: kernelspace lessons link out, modules of the course open', () => {
     const tr3 = rowOf(empty, 'tr3')
-    expect(textOf(tr3)).toContain('Builds on kernelspace T0.L6')
+    expect(textOf(tr3)).toContain('Builds on kernelspace “Reading a Flame Graph (and Making One)”')
     expect(tr3).toContain('href="https://kernelspace.naigap.com/lesson/t0.l6"')
     expect(tr3).toContain('rel="noreferrer noopener"')
     expect(tr3).toContain('href="/m/tr2"')

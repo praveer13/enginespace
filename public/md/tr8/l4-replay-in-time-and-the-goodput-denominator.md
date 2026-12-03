@@ -79,7 +79,7 @@ The run at half the capacity is steady, and the two sides agree to within 2% [sy
 
 ## The trace the lab replays
 
-The Build step of this module is a lab, `tr8.replay`, and it needs a GPU. It replays a window of BurstGPT in time against the pinned vLLM, open loop, with the trace's own times and a seeded speed factor, and it produces a receipt whose raw rows your browser re-checks with everything in these lessons: the percentiles, the interval, both goodputs, the arrival adherence and Little's law. It runs on a GPU, outside the browser, so the module page shows what the lab asks and does not grade it. What you can do in the browser is the part that makes its receipt believable, on logs the simulator draws.
+The Build step of this module is the timestamp-faithful BurstGPT replay lab, and it needs a GPU. It replays a window of BurstGPT in time against vLLM, open loop, with the trace's own times and a seeded speed factor, and it produces a receipt whose raw rows your browser re-checks with everything in these lessons: the percentiles, the interval, both goodputs, the arrival adherence and Little's law. It runs on a GPU, outside the browser, so the module page shows what the lab asks and does not grade it. What you can do in the browser is the part that makes its receipt believable, on logs the simulator draws.
 
 BurstGPT is a real trace of LLM requests, released with its paper under a licence that asks for attribution, and its README asks that research which uses the trace cites the paper. **CC BY 4.0** [measured] **cite the KDD '25 paper** [measured] Its Timestamp column is the time the request was submitted, which is exactly the time a replay needs for the request's due time. **request submission time** [measured] Some of its files add an Elapsed time, which is not the time to first token, so a column that looks like a latency is not the quantity this module times. **not the same as TTFT** [measured] And a failed request is marked by a response of zero tokens, so a replayer has to decide what to do with those rows. **Response tokens of 0** [measured]
 
@@ -87,11 +87,11 @@ BurstGPT is a real trace of LLM requests, released with its paper under a licenc
 
 ## Exit check
 
-This lesson tests three skills: telling a replay that keeps a trace's times from one that keeps only its shape (`tr8.time-shaped-replay`), naming the denominator of a goodput (`tr8.goodput-denominator`), and checking a log with Little's law (`tr8.littles-law`). The question set is three items on fresh seeds, two on denominators and one on the law. The graded level then puts every skill of the module in front of you at once: five reports, of which four [estimated] must stand with the flaw and the number right.
+This lesson tests three skills: telling a replay that keeps a trace's times from one that keeps only its shape, naming the denominator of a goodput, and checking a log with Little's law. The question set is three items on fresh seeds, two on denominators and one on the law. The graded level then puts every skill of the module in front of you at once: five reports, of which four [estimated] must stand with the flaw and the number right.
 
-> **Practice.** Items from the generator family `tr8.goodput-denominator`, level `2`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr8.goodput-denominator`, level `2`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
-> **Practice.** Items from the generator family `tr8.littles-law`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr8.littles-law`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
 > **Play.** The game `broken-bench`, level `court`, in `graded` mode. It runs in the lesson. Ask the learner to play it before you discuss it: its reference run stays hidden until the debrief.
 

@@ -12,6 +12,16 @@ import type { GenFace } from './types'
 
 export const CATALOG: readonly GenFace[] = [
   {
+    id: 'tr0.decoder-forward',
+    version: 1,
+    title: 'Shapes and strides in a decoder layer',
+    kcs: ['tr0.decoder-forward'],
+    variants: [
+      { id: 'attn-stride', title: 'Stride after an attention transpose', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+      { id: 'score-elements', title: 'Attention score entries in one layer', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
     id: 'tr0.find-the-sync',
     version: 1,
     title: 'The calls that wait for the GPU',
@@ -30,6 +40,46 @@ export const CATALOG: readonly GenFace[] = [
       { id: 'which-program', title: 'The program that covers an element', kcs: ['tr0.triton-program-model', 'tr0.triton-masks'], levels: [0, 1, 2, 3] },
       { id: 'programs', title: 'The programs of a launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
       { id: 'masked', title: 'The lanes of a launch that are masked', kcs: ['tr0.triton-masks'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.kv-cache-contract',
+    version: 1,
+    title: 'Positions and masks with a KV cache',
+    kcs: ['tr0.kv-cache-contract'],
+    variants: [
+      { id: 'rope-pos', title: 'Rotary position with a KV cache', kcs: ['tr0.kv-cache-contract'], levels: [0, 1, 2, 3] },
+      { id: 'mask-cells', title: 'Entries of the causal mask with a KV cache', kcs: ['tr0.kv-cache-contract'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.launch-grid',
+    version: 1,
+    title: 'Launch grid of a vocabulary kernel',
+    kcs: ['tr0.triton-program-model'],
+    variants: [
+      { id: 'vocab-blocks', title: 'Programs of a token-by-vocabulary launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
+      { id: 'vocab-masked', title: 'Masked lanes of a token-by-vocabulary launch', kcs: ['tr0.triton-program-model'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.merged-projection',
+    version: 1,
+    title: 'Merged projections in engine code',
+    kcs: ['tr0.decoder-forward'],
+    variants: [
+      { id: 'qkv-rows', title: 'Output rows of a merged QKV projection', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+      { id: 'gate-up-rows', title: 'Output rows of a merged gate-up projection', kcs: ['tr0.decoder-forward'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr0.module-as-struct',
+    version: 1,
+    title: 'Module weights and checkpoint names',
+    kcs: ['tr0.module-as-struct'],
+    variants: [
+      { id: 'proj-rows', title: 'Output rows of a projection weight', kcs: ['tr0.module-as-struct'], levels: [0, 1, 2, 3] },
+      { id: 'state-key', title: 'Elements of a checkpoint tensor', kcs: ['tr0.module-as-struct'], levels: [0, 1, 2, 3] },
     ],
   },
   {
@@ -204,6 +254,88 @@ export const CATALOG: readonly GenFace[] = [
       { id: 'order', title: 'The order of the calls', kcs: ['tr2.step-calls'], levels: [2, 3] },
       { id: 'role', title: 'What a call does and what it waits for', kcs: ['tr2.step-calls'], levels: [0, 1, 2, 3] },
       { id: 'idle-before', title: "The GPU's idle time before a step", kcs: ['tr2.bubble'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.capture-window',
+    version: 1,
+    title: 'The steps a profiler capture holds',
+    kcs: ['tr3.capture-window'],
+    variants: [
+      { id: 'which-steps', title: 'The steps a capture holds', kcs: ['tr3.capture-window'], levels: [0, 1, 2, 3] },
+      { id: 'count', title: 'How many steps a capture holds', kcs: ['tr3.capture-window'], levels: [0, 1, 2, 3] },
+      { id: 'done-by-end', title: 'The steps finished when a capture ends', kcs: ['tr3.capture-window'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.flat-curve',
+    version: 1,
+    title: 'A latency that stays flat',
+    kcs: ['tr3.flat-curve'],
+    variants: [
+      { id: 'which-bound', title: 'What limits a step whose latency is tabulated', kcs: ['tr3.flat-curve'], levels: [0, 1, 2, 3] },
+      { id: 'factor', title: 'How far the prompt grew while the latency stayed flat', kcs: ['tr3.flat-curve'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.floor',
+    version: 2,
+    title: 'The least time of a decode step',
+    kcs: ['tr3.step-floor'],
+    variants: [
+      { id: 'floor', title: 'The least time of a decode step', kcs: ['tr3.step-floor'], levels: [0, 1, 2, 3] },
+      { id: 'kv-part', title: "The KV cache's part of a step's floor", kcs: ['tr3.step-floor'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.gap-cause',
+    version: 1,
+    title: 'What caused a gap between two kernels',
+    kcs: ['tr3.gap-cause'],
+    variants: [
+      { id: 'which-call', title: 'The span that caused a gap', kcs: ['tr3.gap-cause'], levels: [0, 1, 2, 3] },
+      { id: 'three-parts', title: 'The three parts of a gap', kcs: ['tr3.gap-cause'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.inside-a-graph',
+    version: 1,
+    title: 'What a trace shows of a graph replay',
+    kcs: ['tr3.graph-traces'],
+    variants: [
+      { id: 'what-shows', title: 'What a trace shows of a graph replay', kcs: ['tr3.graph-traces'], levels: [0, 1, 2, 3] },
+      { id: 'kernels', title: 'The kernels a node-level trace shows', kcs: ['tr3.graph-traces'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.launch-and-kernel',
+    version: 1,
+    title: 'A launch call and its kernel',
+    kcs: ['tr3.trace-anatomy'],
+    variants: [
+      { id: 'which-kernel', title: 'The kernel a launch call started', kcs: ['tr3.trace-anatomy'], levels: [0, 1, 2, 3] },
+      { id: 'lag', title: 'From a launch call to its kernel', kcs: ['tr3.trace-anatomy'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.provider-preflight',
+    version: 1,
+    title: 'Whether a rented GPU host can take the captures',
+    kcs: ['tr3.provider-preflight'],
+    variants: [
+      { id: 'can-run', title: 'Whether a host passes both checks', kcs: ['tr3.provider-preflight'], levels: [0, 1, 2, 3] },
+      { id: 'fails-first', title: 'Which check fails first, and what the capture loses', kcs: ['tr3.provider-preflight'], levels: [0, 1, 2, 3] },
+      { id: 'hosts-ok', title: 'How many hosts pass both checks', kcs: ['tr3.provider-preflight'], levels: [0, 1, 2, 3] },
+    ],
+  },
+  {
+    id: 'tr3.which-category',
+    version: 2,
+    title: "The category of a step's time",
+    kcs: ['tr3.partition'],
+    variants: [
+      { id: 'stretch', title: 'The category of one stretch of a step', kcs: ['tr3.partition'], levels: [0, 1, 2, 3] },
+      { id: 'window', title: 'How much of a step is one category', kcs: ['tr3.partition'], levels: [0, 1, 2, 3] },
     ],
   },
   {

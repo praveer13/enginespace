@@ -6,7 +6,7 @@ world: kv
 status: draft
 ---
 
-The notional machine behind the KV page pool game (`pool`) and the `hybrid-kv` lab: `packages/sim/kv`. It manages one pool of physical pages for several KV groups and, in the learner's design, for adapters too. Its rules follow vLLM v0.33.0 and SGLang v0.5.23, and the adapter pages are the learner's design and not the engines' own mechanism. The real engine is authoritative: when it disagrees with this card, the card is wrong.
+The notional machine behind the KV page pool game and the Build a hybrid KV page pool lab. It manages one pool of physical pages for several KV groups and, in the learner's design, for adapters too. Its rules follow vLLM v0.33.0 and SGLang v0.5.23, and the adapter pages are the learner's design and not the engines' own mechanism. The real engine is authoritative: when it disagrees with this card, the card is wrong.
 
 ## Models
 

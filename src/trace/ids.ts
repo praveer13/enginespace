@@ -16,3 +16,32 @@ export function syntheticSeed(id: string | undefined): Seed | null {
 }
 
 export const syntheticId = (seed: Seed): string => `synthetic-${seed}`
+
+/** The synthetic traces listed on /trace-room, each made by the course's step-loop model (practice only). */
+export interface SpecimenEntry {
+  readonly seed: Seed
+  readonly id: string
+  readonly title: string
+  readonly summary: string
+}
+
+export const SPECIMEN_TRACES: readonly SpecimenEntry[] = [
+  {
+    seed: 7,
+    id: 'synthetic-7',
+    title: 'Steady-state decode step (seed 7)',
+    summary: 'CPU scheduling and preparation beside GPU forward kernels on a steady decode run.',
+  },
+  {
+    seed: 11,
+    id: 'synthetic-11',
+    title: 'Mixed prefill and decode steps (seed 11)',
+    summary: 'Longer prefill work followed by shorter decode turns, showing where gaps open between kernels.',
+  },
+  {
+    seed: 23,
+    id: 'synthetic-23',
+    title: 'Small-batch decode run (seed 23)',
+    summary: 'Short GPU forwards where host work dominates the gap between consecutive kernels.',
+  },
+]

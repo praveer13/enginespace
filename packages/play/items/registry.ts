@@ -3,8 +3,13 @@
  * teach a KC that is due, and `verify:items` holds every one of them to its gates. A family is added here, in module order, by the
  * task that builds it; `verify:kc` reads this folder for the families that assess each KC.
  */
+import { decoderForward } from './families/tr0/decoder-forward'
 import { findTheSync } from './families/tr0/find-the-sync'
 import { gridCover } from './families/tr0/grid-cover'
+import { kvCacheContract } from './families/tr0/kv-cache-contract'
+import { launchGrid } from './families/tr0/launch-grid'
+import { mergedProjection } from './families/tr0/merged-projection'
+import { moduleAsStruct } from './families/tr0/module-as-struct'
 import { stridesOf } from './families/tr0/strides-of'
 import { viewOrCopy } from './families/tr0/view-or-copy'
 import { requestState } from './families/tr1/request-state'
@@ -21,6 +26,14 @@ import { paddingWaste } from './families/tr2/padding-waste'
 import { preemptVictim } from './families/tr2/preempt-victim'
 import { runnerFallback } from './families/tr2/runner-fallback'
 import { stepOrder } from './families/tr2/step-order'
+import { captureWindow } from './families/tr3/capture-window'
+import { flatCurve } from './families/tr3/flat-curve'
+import { floor } from './families/tr3/floor'
+import { gapCause } from './families/tr3/gap-cause'
+import { insideAGraph } from './families/tr3/inside-a-graph'
+import { launchAndKernel } from './families/tr3/launch-and-kernel'
+import { providerPreflight } from './families/tr3/provider-preflight'
+import { whichCategory } from './families/tr3/which-category'
 import { blocksHeld } from './families/tr5a/blocks-held'
 import { hitLength } from './families/tr5a/hit-length'
 import { pagesForAdapter } from './families/tr5a/pages-for-adapter'
@@ -37,8 +50,13 @@ import type { Gen } from './types'
 
 /** Every family, in module order and, within a module, in the order of its files (the order in which `verify:items` reads them). */
 export const FAMILIES: readonly Gen[] = [
+  decoderForward,
   findTheSync,
   gridCover,
+  kvCacheContract,
+  launchGrid,
+  mergedProjection,
+  moduleAsStruct,
   stridesOf,
   viewOrCopy,
   requestState,
@@ -55,6 +73,14 @@ export const FAMILIES: readonly Gen[] = [
   preemptVictim,
   runnerFallback,
   stepOrder,
+  captureWindow,
+  flatCurve,
+  floor,
+  gapCause,
+  insideAGraph,
+  launchAndKernel,
+  providerPreflight,
+  whichCategory,
   blocksHeld,
   hitLength,
   pagesForAdapter,

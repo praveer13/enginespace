@@ -413,7 +413,7 @@ test.describe('defend your receipt', () => {
     await expect(part(page).locator('[data-defend-after]')).toHaveAttribute('data-defend-after', 'proved')
     for (const id of ids) await expect(part(page).locator(`[data-question="${id}"]`)).toContainText(`(${keyOf(id)})`)
     await expect(part(page)).toContainText('your run recorded shape')
-    await expect(part(page)).toContainText('A contiguous tensor of shape')
+    await expect(part(page)).toContainText('For a contiguous tensor, each stride is the product')
 
     let proves = (await stored(page)).events.filter((event) => event.kind === 'prove')
     expect(proves).toHaveLength(1)
@@ -799,6 +799,21 @@ test.describe('a reused token', () => {
     await expect(slip(page).getByRole('heading', { level: 3, name: 'Kept in your record' })).toBeVisible()
     expect((await statuses(page))[3]).toBe('binding:fail')
     await expect(rules(page).nth(3)).toContainText('The token expired at')
+  })
+})
+
+test.describe('a synthetic receipt', () => {
+  test('fails rule 5 in the browser, and the line says why: no site publishes the build that makes one', async ({ page }) => {
+    await visit(page)
+    const made = sampleBundle()
+    ;(made.receipt as { ext: unknown }).ext = { synthetic: true }
+    await chooseWithKeys(page, fileOf(made))
+    await expect(slip(page).getByRole('heading', { level: 3, name: 'Kept in your record' })).toBeVisible()
+    const grader = rules(page).locator('xpath=self::*[@data-rule="grader"]')
+    await expect(grader).toHaveAttribute('data-status', 'fail')
+    await expect(grader).toContainText('This receipt says it is synthetic')
+    await expect(grader).toContainText('no site publishes such a build')
+    await expect(slip(page).locator('.es-import__worth')).toHaveText('not counted')
   })
 })
 

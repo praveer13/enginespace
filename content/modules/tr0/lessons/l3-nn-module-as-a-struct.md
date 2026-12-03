@@ -123,16 +123,22 @@ id: build-tr0-forward
 
 ## Exit check
 
-Three questions on new tensors: two ask for a stride after the reshapes of attention, as this lesson's query table did, and one asks what a chain of calls does, as the first two lessons did.
+Three questions on new model configurations: one on a checkpoint tensor's rows or element count, one on the strides or attention scores of a decoder layer, and one on rotary positions or the causal mask with a KV cache.
 
 :::item
-family: tr0.strides-of
+family: tr0.module-as-struct
 level: 2
-count: 2
+count: 1
 :::
 
 :::item
-family: tr0.view-or-copy
+family: tr0.decoder-forward
+level: 2
+count: 1
+:::
+
+:::item
+family: tr0.kv-cache-contract
 level: 2
 count: 1
 :::

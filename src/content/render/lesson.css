@@ -44,6 +44,13 @@
   color: var(--es-text-1);
 }
 
+/* While the page's data is on its way the page is a screen high, so the footer waits below the fold. A footer that stood at the foot of the
+   window was pushed out of it when the page arrived, and the browser counts that as the footer's whole box moving. */
+.es-lesson[data-notice='loading'] {
+  min-height: 100vh;
+  align-content: start;
+}
+
 .es-lesson :is(h1, h2, h3) {
   text-transform: none;
 }
@@ -403,6 +410,12 @@
 
 .es-lesson__prose > .es-table {
   width: max-content;
+  /* Scroll shadow edges: local paper covers hide the radial shadows when flush with an edge; when the table overflows, the shadow shows there is more sideways. */
+  background:
+    linear-gradient(to right, var(--es-paper) 30%, transparent) left center / 2rem 100% no-repeat local,
+    linear-gradient(to left, var(--es-paper) 30%, transparent) right center / 2rem 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--es-paper-ink) 22%, transparent), transparent) left center / 0.85rem 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--es-paper-ink) 22%, transparent), transparent) right center / 0.85rem 100% no-repeat scroll;
 }
 
 .es-lesson__prose > :is(.es-table, pre) {
@@ -450,8 +463,13 @@
   text-align: center;
 }
 
-.es-lesson .es-ks {
+.es-lesson .es-table :is(th, td) code {
   white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+.es-lesson .es-ks {
+  white-space: normal;
 }
 
 /* A tagged number: a dotted underline, and the tag for a screen reader. It is text, never a tab stop. */
@@ -646,6 +664,18 @@
 /* While the game's code loads, its place is the height it will take (content.css, .es-c-game__loading[data-reserve]). */
 .es-run__loading {
   min-height: clamp(30rem, 100svh - 6rem, 52rem);
+}
+
+@media (max-width: 63.999rem) {
+  .es-run__loading {
+    min-height: 76rem;
+  }
+}
+
+@media (max-width: 22rem) {
+  .es-run__loading {
+    min-height: 96rem;
+  }
 }
 
 /* ---------------------------------------------------------------------------------------------- a trace */

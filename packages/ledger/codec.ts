@@ -18,7 +18,7 @@
  * it is not copied: the decoded event holds the input's own object there.
  */
 import { z } from '@es/schema/zod'
-import { parseRef, stageIdSchema } from '@es/schema/refs'
+import { lessonIdSchema, parseRef, stageIdSchema } from '@es/schema/refs'
 import type { RefKind } from '@es/schema/refs'
 import { dayOf, isIsoInstant, isLocalDay } from './ids'
 import { canonicalJson, mergeEvents, mergeReceipts } from './merge'
@@ -358,7 +358,7 @@ const itemSchema = z
     ...envelope,
     kind: z.literal('item'),
     ...graded,
-    data: z.strictObject({ answer: json(LIMITS.answerChars, 'the learner\'s answer') }),
+    data: z.strictObject({ answer: json(LIMITS.answerChars, 'the learner\'s answer'), lesson: lessonIdSchema.optional() }),
   })
   .superRefine((event, ctx) => report(ctx, envelopeProblems(event)))
 
@@ -367,7 +367,7 @@ const playSchema = z
     ...envelope,
     kind: z.literal('play'),
     ...graded,
-    data: z.strictObject({ actions: z.string().max(LIMITS.actionsChars), actionsSha256: sha256 }),
+    data: z.strictObject({ actions: z.string().max(LIMITS.actionsChars), actionsSha256: sha256, left: instant.optional() }),
   })
   .superRefine((event, ctx) => report(ctx, envelopeProblems(event)))
 

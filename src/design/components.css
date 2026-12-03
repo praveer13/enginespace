@@ -1452,11 +1452,11 @@
     transition: background-color var(--es-dur-quick) var(--es-ease-settle);
   }
 
-  .es-header__next:is(:hover, [data-force='hover']) {
+  a.es-header__next:is(:hover, [data-force='hover']) {
     background-color: color-mix(in srgb, var(--es-surface-2) 55%, transparent);
   }
 
-  .es-header__next:is(:active, [data-force='active']) {
+  a.es-header__next:is(:active, [data-force='active']) {
     background-color: var(--es-surface-2);
   }
 

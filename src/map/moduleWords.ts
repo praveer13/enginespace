@@ -89,5 +89,5 @@ export const saysHours = (parts: readonly Part[]): boolean => parts.some((part) 
 export function leavesOut(title: string | undefined): string {
   // An article, or a plain capitalised word ("Prefix caching"), is lowered where the title stands inside the sentence; "KV pages" and "vLLM" are not.
   const name = title === undefined ? 'the model' : title.replace(/^(?:A|An|[A-Z][a-z]+)(?= )/, (word) => word.toLowerCase())
-  return `What ${name} leaves out`
+  return `What ${name} ${/\band\b/i.test(name) ? 'leave' : 'leaves'} out`
 }

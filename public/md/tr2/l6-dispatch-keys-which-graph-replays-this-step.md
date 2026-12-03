@@ -136,7 +136,7 @@ Here is the arithmetic in the model, on the small model's card: 22.08 GB request
 
 _Two bars, each the whole card. In both, the weights and the activations come first, and the last part of the card is not requested, drawn dashed. In the first bar the rest is the KV cache. In the second the graphs' estimate is a box of its own before the cache, which is correspondingly smaller._
 
-The graphs cost 8,395 tokens of KV cache [derived], or 5.1% [derived] of it. A capacity plan that takes the card, subtracts the weights and divides by the bytes per token, as the arithmetic of kernelspace T5.L4 does, leaves out the graphs along with the activations and the share that is not requested. The graphs are the part that grows with the settings you choose, and that is the correction `tr2.graph-memory` is about.
+The graphs cost 8,395 tokens of KV cache [derived], or 5.1% [derived] of it. A capacity plan that takes the card, subtracts the weights and divides by the bytes per token, as the arithmetic of kernelspace T5.L4 does, leaves out the graphs along with the activations and the share that is not requested. The graphs are the part that grows with the settings you choose, and that is the correction graph capture memory is about.
 
 Check the arithmetic on a new card before you go on.
 
@@ -168,11 +168,11 @@ The prediction this lesson makes about a real engine is a price: what graphs cos
 
 ## Exit check
 
-This lesson tests three skills: saying which fields of a batch's descriptor choose the graph that replays it, in the pinned runner and in the legacy one, and what runs when none matches (`tr2.dispatch-keys`), saying which mode a workload and a backend need and why the mode requested is not always the mode that runs (`tr2.graph-modes`), and saying why capture takes memory before the KV cache is sized (`tr2.graph-memory`). The questions are three items on fresh seeds. Two give a batch and a configuration and ask which graph replays, and one gives a card and the graphs' estimate and asks for the KV cache that is left. The graded `close` level then asks for all of it at once, on a fresh seed with the agent closed. It needs, on three fresh seeds, zero dependency violations and useful tokens per GPU-ms at least 97% [estimated] of the reference configuration's.
+This lesson tests three skills: saying which fields of a batch's descriptor choose the graph that replays it, in the newer runner and in the legacy one, and what runs when none matches, saying which mode a workload and a backend need and why the mode requested is not always the mode that runs, and saying why capture takes memory before the KV cache is sized. The questions are three items on fresh seeds. Two give a batch and a configuration and ask which graph replays, and one gives a card and the graphs' estimate and asks for the KV cache that is left. The graded Close the bubble level then asks for all of it at once, on a fresh seed with the agent closed. It needs, on three fresh seeds, zero dependency violations and useful tokens per GPU-ms at least 97% [estimated] of the reference configuration's.
 
-> **Practice.** Items from the generator family `tr2.dispatch-key`, level `2`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr2.dispatch-key`, level `2`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
-> **Practice.** Items from the generator family `tr2.kv-after-graphs`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr2.kv-after-graphs`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
 > **Play.** The game `loop`, level `close`, in `graded` mode. It runs in the lesson. Ask the learner to play it before you discuss it: its reference run stays hidden until the debrief.
 

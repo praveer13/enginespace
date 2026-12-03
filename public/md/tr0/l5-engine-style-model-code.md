@@ -42,11 +42,13 @@ The merged output has to be cut back into three tensors. Slicing one dimension o
 
 The fourth lesson stepped seven of vLLM's kernels on a CPU. They belong to Model Runner V2 (MRV2), the runner that vLLM uses by default, and they live in five files. Each is read at vLLM's commit `4ba787ec`, and its path is under `vllm/v1/worker/gpu/`. A commit is a pin: the file is read as it stood then, and the engine may have changed since.
 
-- `sample/gumbel.py`, 417 lines [measured]: a temperature kernel, a Gumbel sampling kernel and the hash functions that draw its noise. **417 lines** [measured]
-- `buffer_utils.py`, 357 lines [measured]: the staged writes of `StagedWriteTensor`, applied by one Triton kernel. **357 lines** [measured] **135** [measured]
-- `block_table.py`, 414 lines [measured]: two kernels, one that gathers block tables and one that computes slot mappings. **414 lines** [measured]
-- `input_batch.py`, 759 lines [measured]: seven kernels that prepare and update a step's inputs. **759 lines** [measured] **7 kernels** [measured]
-- `spec_decode/rejection_sampler_utils.py`, 1,411 lines [measured]: the six launched Triton kernels of the rejection sampler. **1411 lines** [measured] **six launched kernels** [measured]
+| File under `vllm/v1/worker/gpu/` | Lines | Kernels |
+|---|---|---|
+| `sample/gumbel.py` | **417 lines** [measured] | A temperature kernel, a Gumbel sampling kernel, and the hash functions that draw its noise. |
+| `buffer_utils.py` | **357 lines** [measured] | The staged writes of `StagedWriteTensor`, applied by one Triton kernel. **135** [measured] |
+| `block_table.py` | **414 lines** [measured] | Two kernels, one that gathers block tables and one that computes slot mappings. |
+| `input_batch.py` | **759 lines** [measured] | Seven kernels that prepare and update a step's inputs. **7 kernels** [measured] |
+| `spec_decode/rejection_sampler_utils.py` | **1411 lines** [measured] | The six launched Triton kernels of the rejection sampler. **six launched kernels** [measured] |
 
 The five files hold 18 kernels between them: 2, 1, 2, 7 and 6 [derived]. By their names, none of them is an attention or a matrix multiply. They sample a token, write to the engine's buffers, map a token to its place in the KV cache, prepare a step's inputs and check the tokens of a draft. The last is the verify step of speculative decoding from kernelspace T5.L8: a small model drafts tokens and the large one accepts or rejects them, and the rejection sampler decides which. These kernels are the engine's own work on the batch around the model, which is why a reader of the engine meets them.
 
@@ -82,11 +84,13 @@ This is one seam of one engine. The course has not measured what the Rust tree s
 
 ## Exit check
 
-Three questions on new code: two ask which line of a snippet waits for the GPU, the second lesson's syncs, which engine code like this is full of, and one asks which program covers an element of a launch like the temperature kernel's.
+Three questions on new engine code: one on the output rows of a merged QKV or gate-up projection, one on the programs or masked lanes of a two-axis vocabulary kernel launch, and one on finding a hidden GPU sync in a loop.
 
-> **Practice.** Items from the generator family `tr0.find-the-sync`, level `1`, `2` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.merged-projection`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
-> **Practice.** Items from the generator family `tr0.grid-cover`, level `1`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+> **Test.** Items from the generator family `tr0.launch-grid`, level `2`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
+
+> **Test.** Items from the generator family `tr0.find-the-sync`, level `1`, `1` per attempt, drawn on fresh seeds in the lesson. Ask the learner to answer before you discuss one.
 
 ## Claims cited
 
@@ -99,7 +103,7 @@ Three questions on new code: two ask which line of a snippet waits for the GPU, 
 - `minisgl.qwen3.layer-order`: Mini-SGLang's decoder layer runs the input norm, the attention, the post-attention norm and the MLP in that order. Each norm takes the residual along and returns the new one, so the residual add is fused into the norm. Value norm, attention, norm, MLP [measured], checked 2026-11-20 (source: Mini-SGLang at 9a91cfaf, python/minisgl/models/qwen3.py, Qwen3DecoderLayer.forward <https://github.com/sgl-project/mini-sglang/blob/9a91cfafe754aa85daee49998176275667eb58f2/python/minisgl/models/qwen3.py#L37-L40>, read 2026-11-20).
 - `minisgl.qwen3.lines`: models/qwen3.py is 83 lines long at the pin. It holds the decoder layer, the model and the causal-LM wrapper, and takes its attention and its MLP from models/utils.py. Value 83 lines [measured], checked 2026-11-20 (source: Mini-SGLang at 9a91cfaf, python/minisgl/models/qwen3.py (the last line of the file) <https://github.com/sgl-project/mini-sglang/blob/9a91cfafe754aa85daee49998176275667eb58f2/python/minisgl/models/qwen3.py#L83>, read 2026-11-20).
 - `minisgl.qwen3.nvtx-layer`: The decoder layer's forward is wrapped in an NVTX annotation named Layer_{} with the layer id, and the attention and the MLP carry their own. TR3 uses these as its first NVTX example. Value one NVTX range per layer [measured], checked 2026-11-20 (source: Mini-SGLang at 9a91cfaf, python/minisgl/models/qwen3.py, Qwen3DecoderLayer.forward <https://github.com/sgl-project/mini-sglang/blob/9a91cfafe754aa85daee49998176275667eb58f2/python/minisgl/models/qwen3.py#L33>, read 2026-11-20).
-- `python.vllm.default-3-12`: vLLM supports Python 3.11 to 3.14, and its default Dockerfile and its CI (except mypy) use Python 3.12. The course's environments use Python 3.12 for the same reason. Value 3.12 [measured], checked 2026-11-20 (source: vLLM v0.33.0, docs/contributing/README.md (Python versions) <https://github.com/vllm-project/vllm/blob/v0.33.0/docs/contributing/README.md#L78>, read 2026-11-20).
+- `python.vllm.default-3-12`: vLLM supports Python 3.11 to 3.14, and its default Dockerfile and its CI (except mypy) use Python 3.12. The course's environments use Python 3.12 as well, the version vLLM's own Dockerfile and CI run, so what a lab runs is what the engine is tested on. Value 3.12 [measured], checked 2026-11-20 (source: vLLM v0.33.0, docs/contributing/README.md (Python versions) <https://github.com/vllm-project/vllm/blob/v0.33.0/docs/contributing/README.md#L78>, read 2026-11-20).
 - `qwen3.config.qkv-merged-rows`: A merged query, key and value projection has 4096 output rows: (16 + 2 * 8) heads times a head size of 128. Value 4096 [derived], checked 2026-11-20 (derived as (qwen3.config.heads + 2 * qwen3.config.kv-heads) * qwen3.config.head-dim).
 - `qwen3.config.vocab-size`: Qwen3-0.6B's vocabulary has 151936 entries. Value 151936 [measured], checked 2026-11-20 (source: Qwen/Qwen3-0.6B at c1899de2, config.json, vocab_size <https://huggingface.co/Qwen/Qwen3-0.6B/resolve/c1899de289a04d12100db370d81485cdf75e47ca/config.json#L29>, read 2026-11-20).
 - `sglang.pyo3.match-prefix`: The binding's match_prefix takes a MatchParamsBinding and returns a MatchResultBinding. It calls the Rust core's match_prefix inside a py.detach closure. Value params in, a result object out [measured], checked 2026-11-20 (source: SGLang v0.5.23, rust/sglang-radix-tree/src/python_bindings.rs, match_prefix <https://github.com/sgl-project/sglang/blob/297e54fd105e974cdf401e5b4d20253a22c16f90/rust/sglang-radix-tree/src/python_bindings.rs#L1033-L1049>, read 2026-11-20).

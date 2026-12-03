@@ -27,6 +27,9 @@ export const DEFEND_COPY = {
   fileNoArtifact: 'That file is this receipt, and the record the questions come from is not in it.',
   fileEdited: 'The record the questions come from has changed since the run: it is not the one the receipt lists. Choose the file as the grader wrote it.',
   start: 'Start the questions',
+  startNeedBoth: 'Choose the receipt file and tick the box above to start.',
+  startNeedFile: 'Choose the receipt file above to start.',
+  startNeedAttest: 'Tick the box above to start.',
   questionsLabel: 'Questions about your run',
   answerLabel: (n: number) => `Answer ${n}`,
   hint: 'Whole numbers separated by commas, such as 2, 3, 4.',
@@ -43,6 +46,7 @@ export const DEFEND_COPY = {
   practice: (when: string) => `Recorded as practice. The next attempt that counts opens ${when}.`,
   practiceOpen: 'Recorded as practice. The next attempt counts.',
   practiceNothing: 'Practice: nothing was recorded, because this receipt is not one this browser verified.',
+  practiceSynthetic: 'Practice: nothing was recorded, because this receipt is a synthetic one.',
   notRecorded: (why: string) => `This attempt could not be recorded: ${why}`,
   again: 'Try new questions',
 } as const

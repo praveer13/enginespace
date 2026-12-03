@@ -44,8 +44,8 @@ modules:
     outcome: "Capture a real engine step, account for all of its time, name the cause of each gap, and test a fix by toggling it"
     prereqs: [ks:T0.L6, ks:T4.L3, tr2]
     artifacts:
-      - { id: gap-hunt, lane: B, title: 'Attribution of pinned and synthetic traces, graded on fresh draws' }
-      - { id: tr3.profile, lane: F, title: 'A profile of the pinned vLLM on your GPU, with an attribution report and two toggled pairs' }
+      - { id: gap-hunt, lane: B, title: 'Attribution of synthetic traces, graded on fresh draws' }
+      - { id: tr3.profile, lane: F, title: 'A profile of vLLM on your GPU, with an attribution report and two toggled pairs' }
   - id: tr4
     title: Attention backends as a consumer
     hours: 7 # [estimated]

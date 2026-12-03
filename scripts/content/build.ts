@@ -41,6 +41,7 @@ import {
   compiledLessonSchema,
   compiledModuleSchema,
   contentIndexSchema,
+  kcDescriptionsSchema,
   lessonIndexSchema,
   courseMapSchema,
   lessonRoute,
@@ -669,8 +670,22 @@ function claimsSection(cited: ReadonlySet<string>, sources: Sources): string {
   return claims.length === 0 ? '' : `\n\n## Claims cited\n\n${claims.map(claimLine).join('\n')}`
 }
 
+/** Whether a prose part holds a `##` heading line, outside a fenced code block. */
+function hasSectionHeading(md: string): boolean {
+  let fenced = false
+  for (const line of md.split('\n')) {
+    if (/^\s*(```|~~~)/.test(line)) fenced = !fenced
+    else if (!fenced && /^##\s/.test(line)) return true
+  }
+  return false
+}
+
 function bodyMarkdown(body: Body, sources: Sources): string {
-  return body.parts.map((part) => (part.kind === 'prose' ? exportProse(part.md.trim(), sources) : blockMarkdown(part.block))).join('\n\n')
+  // The lesson's Test is its last `##` part (sections.ts): the item blocks after the last heading are its questions.
+  const lastHeading = body.parts.findLastIndex((part) => part.kind === 'prose' && hasSectionHeading(part.md))
+  return body.parts
+    .map((part, at) => (part.kind === 'prose' ? exportProse(part.md.trim(), sources) : blockMarkdown(part.block, lastHeading >= 0 && at > lastHeading)))
+    .join('\n\n')
 }
 
 function lessonMarkdown(module: ModuleResult, lesson: LessonResult, sources: Sources): string {
@@ -867,7 +882,6 @@ function buildMap(course: Course, modules: ReadonlyMap<string, ModuleResult>, gr
   const kcs = graph.map((kc) => ({
     id: kc.id,
     module: moduleOfKc(kc.id),
-    description: kc.description,
     requires: kc.requires,
     ...(kc.threshold === true ? { threshold: true } : {}),
     ...(kc.planned === undefined ? {} : { planned: kc.planned }),
@@ -986,6 +1000,13 @@ function buildOutputs(course: Course, modules: ReadonlyMap<string, ModuleResult>
   if (lessonIndex !== undefined) emit('src/content/generated/lesson-index.json', json(lessonIndex), 'content/course.yaml', BUDGETS.page)
   const courseMap = checked<CourseMap>(courseMapSchema, buildMap(course, modules, sources.kcGraph, out), 'course map', 'content/course.yaml')
   if (courseMap !== undefined) emit('src/content/generated/map.json', json(courseMap), 'content/course.yaml', BUDGETS.map)
+  const kcDescriptions = checked(
+    kcDescriptionsSchema,
+    Object.fromEntries(sources.kcGraph.map((kc) => [kc.id, kc.description])),
+    'kc descriptions',
+    'content/kc/graph.yaml',
+  )
+  if (kcDescriptions !== undefined) emit('src/content/generated/kc-descriptions.json', json(kcDescriptions), 'content/kc/graph.yaml', BUDGETS.page)
   emit('public/llms.txt', llmsText(course, modules))
 
   const claims = [...sources.claims.values()].map((record) => record.claim).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0))
